@@ -370,14 +370,24 @@
         const SCRIPT_CODE = `// Paste this code in Google Apps Script (Extensions > Apps Script)
 function doPost(e) {
   try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    Logger.log("=== doPost DIMULAI ===");
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('MASTER DATA') || ss.getActiveSheet();
+    
+    if (!e || !e.postData || !e.postData.contents) {
+      Logger.log("ERROR: Tidak ada postData");
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'error', 
+        message: 'Tidak ada data'
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     var data = JSON.parse(e.postData.contents);
     
     if (data.action === 'getData') {
-      var allData = sheet.getDataRange().getValues();
       return ContentService.createTextOutput(JSON.stringify({
         status: 'success',
-        data: allData
+        data: sheet.getDataRange().getValues()
       })).setMimeType(ContentService.MimeType.JSON);
     }
     
@@ -404,15 +414,17 @@ function doPost(e) {
       ]);
     }
     
+    Logger.log("=== doPost SELESAI ===");
     return ContentService.createTextOutput(JSON.stringify({
-      status: 'success',
-      message: rows.length + ' data berhasil disimpan',
+      status: 'success', 
+      message: rows.length + ' data tersimpan',
       timestamp: timestamp
     })).setMimeType(ContentService.MimeType.JSON);
     
   } catch(error) {
+    Logger.log("ERROR: " + error.toString());
     return ContentService.createTextOutput(JSON.stringify({
-      status: 'error',
+      status: 'error', 
       message: error.toString()
     })).setMimeType(ContentService.MimeType.JSON);
   }
@@ -420,15 +432,15 @@ function doPost(e) {
 
 function doGet(e) {
   try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-    var allData = sheet.getDataRange().getValues();
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName('MASTER DATA') || ss.getActiveSheet();
     return ContentService.createTextOutput(JSON.stringify({
-      status: 'success',
-      data: allData
+      status: 'success', 
+      data: sheet.getDataRange().getValues()
     })).setMimeType(ContentService.MimeType.JSON);
   } catch(error) {
     return ContentService.createTextOutput(JSON.stringify({
-      status: 'error',
+      status: 'error', 
       message: error.toString()
     })).setMimeType(ContentService.MimeType.JSON);
   }
@@ -648,6 +660,7 @@ function doGet(e) {
             return data;
         }
 
+        // --- BAGIAN INI YANG SUDAH DIPERBAIKI ---
         async function submitAll() {
             const data = collectFormData();
             
@@ -656,17 +669,10 @@ function doGet(e) {
                 return;
             }
 
+            // Validasi
             for (let i = 0; i < data.length; i++) {
-                if (!data[i].status) {
-                    showToast(`Entry #${i+1}: Status harus dipilih!`, 'error');
-                    return;
-                }
-                if (!data[i].namaPIC) {
-                    showToast(`Entry #${i+1}: Nama PIC harus diisi!`, 'error');
-                    return;
-                }
-                if (!data[i].uom) {
-                    showToast(`Entry #${i+1}: UOM harus dipilih!`, 'error');
+                if (!data[i].status || !data[i].namaPIC || !data[i].uom) {
+                    showToast(`Entry #${i+1}: Lengkapi Status, PIC, dan UOM!`, 'error');
                     return;
                 }
             }
@@ -680,42 +686,49 @@ function doGet(e) {
             showLoading('Mengirim ' + data.length + ' data ke Google Sheets...');
 
             try {
-                await fetch(CONFIG.scriptUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain' },
-                    body: JSON.stringify({
-                        action: 'insert',
-                        rows: data.map(d => ({
-                            no: d.no,
-                            namaBarang: d.namaBarang,
-                            status: d.status,
-                            uom: d.uom,
-                            qtyMasuk: d.status === 'Barang Masuk' ? (d.qty || 0) : 0,
-                            qtyKeluar: d.status === 'Barang Keluar' ? (d.qty || 0) : 0,
-                            stockAwal: d.stockAwal || 0,
-                            stockSisa: d.stockSisa || 0,
-                            namaPIC: d.namaPIC,
-                            tanggalMasuk: d.tanggalMasuk || '',
-                            tanggalKeluar: d.tanggalKeluar || '',
-                            expiredDate: d.expiredDate || '',
-                            keterangan: d.keterangan || ''
-                        }))
-                    })
+                // 1. Siapkan Payload JSON dulu
+                const payload = JSON.stringify({
+                    action: 'insert',
+                    rows: data.map(d => ({
+                        no: d.no,
+                        namaBarang: d.namaBarang,
+                        status: d.status,
+                        uom: d.uom,
+                        qtyMasuk: d.status === 'Barang Masuk' ? (d.qty || 0) : 0,
+                        qtyKeluar: d.status === 'Barang Keluar' ? (d.qty || 0) : 0,
+                        stockAwal: d.stockAwal || 0,
+                        stockSisa: d.stockSisa || 0,
+                        namaPIC: d.namaPIC,
+                        tanggalMasuk: d.tanggalMasuk || '',
+                        tanggalKeluar: d.tanggalKeluar || '',
+                        expiredDate: d.expiredDate || '',
+                        keterangan: d.keterangan || ''
+                    }))
                 });
 
+                // 2. Kirim Fetch TANPA mode: 'no-cors'
+                await fetch(CONFIG.scriptUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    },
+                    body: payload
+                });
+
+                // 3. Jika sampai sini, anggap sukses
                 saveDataLocally(data);
-                showToast(`${data.length} data berhasil dikirim ke Google Sheets! ✓`, 'success');
+                showToast(`${data.length} data berhasil dikirim! ✓`, 'success');
                 clearAll();
                 
             } catch (error) {
                 console.error('Error:', error);
                 saveDataLocally(data);
-                showToast('Data disimpan secara lokal. Periksa koneksi dan URL script Anda.', 'warning');
+                showToast('Gagal kirim online. Data disimpan lokal.', 'warning');
             }
 
             hideLoading();
         }
+        // ---------------------------------------
 
         function saveDataLocally(data) {
             const timestamp = new Date().toLocaleString('id-ID');
