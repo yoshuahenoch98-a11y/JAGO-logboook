@@ -13,76 +13,50 @@
         .gradient-btn:hover { background: linear-gradient(135deg, #B91C1C 0%, #7F1D1D 100%); }
         .card-shadow { box-shadow: 0 10px 40px rgba(220, 38, 38, 0.08); }
         .input-row { animation: slideIn 0.3s ease-out; }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
         .btn-pulse { animation: pulse 2s infinite; }
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
-            50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
-        }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); } 50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); } }
         .toast { animation: toastIn 0.3s ease-out; }
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateX(100%); }
-            to { opacity: 1; transform: translateX(0); }
-        }
+        @keyframes toastIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
         .status-badge { padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
         .status-masuk { background: #d4edda; color: #155724; }
         .status-keluar { background: #f8d7da; color: #721c24; }
         .status-expired { background: #fff3cd; color: #856404; }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #DC2626;
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-        }
+        input:focus, select:focus { outline: none; border-color: #DC2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1); }
         .table-container { max-height: 400px; overflow-y: auto; }
         .table-container::-webkit-scrollbar { width: 6px; }
         .table-container::-webkit-scrollbar-thumb { background: #DC2626; border-radius: 3px; }
-        .logo-container {
-            background: white;
-            padding: 4px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
+        .logo-container { background: white; padding: 4px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
         .red-accent { color: #DC2626; }
-        .red-bg { background-color: #DC2626; }
         .red-bg-light { background-color: #FEE2E2; }
         .red-border { border-color: #DC2626; }
-        .red-hover:hover { background-color: #FEE2E2; }
+        
+        /* Custom Scrollbar for Stock List */
+        .stock-list::-webkit-scrollbar { width: 4px; }
+        .stock-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
     <!-- Header -->
     <div class="gradient-bg text-white py-6 px-4 shadow-lg">
-        <div class="max-w-7xl mx-auto">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-4">
-                    <!-- Jago Coffee Logo SVG -->
-                    <div class="logo-container">
-                        <svg width="120" height="50" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="240" height="100" rx="8" fill="#DC2626"/>
-                            <text x="120" y="68" font-family="Arial Black, sans-serif" font-size="52" font-weight="900" font-style="italic" fill="white" text-anchor="middle" letter-spacing="2">JAGO</text>
-                            <text x="120" y="90" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" letter-spacing="4">COFFEE</text>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-bold">Input Bahan Baku</h1>
-                        <p class="text-white text-opacity-80 text-sm">Jago Coffee Inventory Management</p>
-                    </div>
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-4">
+                <div class="logo-container">
+                    <svg width="120" height="50" viewBox="0 0 240 100"><rect width="240" height="100" rx="8" fill="#DC2626"/><text x="120" y="68" font-family="Arial Black" font-size="52" font-weight="900" font-style="italic" fill="white" text-anchor="middle" letter-spacing="2">JAGO</text><text x="120" y="90" font-family="Arial" font-size="12" font-weight="600" fill="white" text-anchor="middle" letter-spacing="4">COFFEE</text></svg>
                 </div>
-                <div class="flex items-center space-x-3">
-                    <div id="connectionStatus" class="flex items-center space-x-2 bg-white bg-opacity-20 px-4 py-2 rounded-lg">
-                        <div id="statusDot" class="w-3 h-3 rounded-full bg-yellow-400"></div>
-                        <span id="statusText" class="text-sm">Belum Terhubung</span>
-                    </div>
-                    <button onclick="showSettings()" class="bg-white bg-opacity-20 hover:bg-opacity-30 p-2 rounded-lg transition">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                    </button>
+                <div>
+                    <h1 class="text-2xl font-bold">Input Bahan Baku</h1>
+                    <p class="text-white text-opacity-80 text-sm">Jago Coffee Inventory Management</p>
                 </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <div id="connectionStatus" class="flex items-center space-x-2 bg-white bg-opacity-20 px-4 py-2 rounded-lg">
+                    <div id="statusDot" class="w-3 h-3 rounded-full bg-yellow-400"></div>
+                    <span id="statusText" class="text-sm">Belum Terhubung</span>
+                </div>
+                <button onclick="showSettings()" class="bg-white bg-opacity-20 hover:bg-opacity-30 p-2 rounded-lg transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </button>
             </div>
         </div>
     </div>
@@ -91,110 +65,62 @@
     <div class="max-w-7xl mx-auto px-4 py-8">
         <!-- Settings Panel -->
         <div id="settingsPanel" class="hidden mb-6 bg-white rounded-2xl card-shadow p-6 border-t-4 red-border">
-            <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
-                <svg class="w-5 h-5 mr-2 red-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
-                </svg>
-                Pengaturan Koneksi Google Sheets
-            </h3>
+            <h3 class="text-lg font-bold text-gray-800 mb-4">Pengaturan Koneksi Google Sheets</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Google Apps Script Web App URL</label>
-                    <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/..." 
-                           class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm">
+                    <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/..." class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Google Sheet ID</label>
-                    <input type="text" id="sheetId" placeholder="1X06k2lfmOPrS_GupWgmYT4g4Rb06G0_82v3sqKcMvmM" 
-                           value="1X06k2lfmOPrS_GupWgmYT4g4Rb06G0_82v3sqKcMvmM"
-                           class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm">
+                    <input type="text" id="sheetId" value="1X06k2lfmOPrS_GupWgmYT4g4Rb06G0_82v3sqKcMvmM" class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm">
                 </div>
             </div>
-            <div class="mt-4 flex items-center space-x-3">
-                <button onclick="testConnection()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-xl text-sm font-medium transition flex items-center">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    Test Koneksi
-                </button>
-                <button onclick="saveSettings()" class="gradient-btn text-white px-6 py-2 rounded-xl text-sm font-medium transition">
-                    Simpan Pengaturan
-                </button>
-            </div>
-            <div class="mt-4 bg-red-50 border border-red-200 rounded-xl p-4">
-                <p class="text-sm text-red-800 font-medium mb-2">📋 Cara Setup Google Apps Script:</p>
-                <ol class="text-xs text-red-700 space-y-1 list-decimal list-inside">
-                    <li>Buka Google Sheet Anda → Extensions → Apps Script</li>
-                    <li>Copy kode script yang disediakan di bawah</li>
-                    <li>Deploy → New Deployment → Type: Web App</li>
-                    <li>Set "Execute as: Me" dan "Who has access: Anyone"</li>
-                    <li>Copy URL Web App dan paste di atas</li>
-                </ol>
-                <button onclick="showScriptCode()" class="mt-2 text-xs bg-red-200 hover:bg-red-300 text-red-800 px-3 py-1 rounded-lg transition">
-                    Lihat Kode Script
-                </button>
-            </div>
-            <div id="scriptCodeBlock" class="hidden mt-4 bg-gray-900 rounded-xl p-4 overflow-x-auto">
-                <pre class="text-green-400 text-xs whitespace-pre-wrap" id="scriptCode"></pre>
-                <button onclick="copyScript()" class="mt-2 bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-xs transition">
-                    📋 Copy Kode
-                </button>
+            <div class="mt-4 flex space-x-3">
+                <button onclick="testConnection()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-xl text-sm font-medium transition">Test Koneksi</button>
+                <button onclick="saveSettings()" class="gradient-btn text-white px-6 py-2 rounded-xl text-sm font-medium transition">Simpan Pengaturan</button>
             </div>
         </div>
 
-        <!-- Stats Cards -->
+        <!-- MONITORING STOK REAL-TIME (FITUR BARU) -->
+        <div class="mb-8 bg-white rounded-2xl card-shadow p-6 border-l-4 red-border">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-bold text-gray-800 flex items-center">
+                    <svg class="w-6 h-6 mr-2 red-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    Monitoring Sisa Stok Bahan Baku
+                </h2>
+                <button onclick="loadStockFromSheet()" class="red-bg-light hover:bg-red-200 red-accent px-4 py-2 rounded-xl text-sm font-medium transition flex items-center">
+                    <svg class="w-4 h-4 mr-1 animate-spin hidden" id="refreshIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    Refresh Data
+                </button>
+            </div>
+            
+            <!-- Grid Stok -->
+            <div id="stockGrid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 max-h-[400px] overflow-y-auto stock-list pr-2">
+                <!-- Loading State -->
+                <div class="col-span-full text-center py-8 text-gray-400" id="stockLoading">
+                    Memuat data stok dari Google Sheets...
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards Ringkas -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             <div class="bg-white rounded-2xl card-shadow p-5 border-l-4 red-border">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-xs font-medium">Total Entry</p>
-                        <p class="text-2xl font-bold text-gray-800" id="totalEntry">0</p>
-                    </div>
-                    <div class="red-bg-light p-3 rounded-xl">
-                        <svg class="w-6 h-6 red-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
-                    </div>
-                </div>
+                <p class="text-gray-500 text-xs font-medium">Total Transaksi Hari Ini</p>
+                <p class="text-2xl font-bold text-gray-800" id="totalEntry">0</p>
             </div>
             <div class="bg-white rounded-2xl card-shadow p-5 border-l-4 border-green-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-xs font-medium">Barang Masuk</p>
-                        <p class="text-2xl font-bold text-green-600" id="totalMasuk">0</p>
-                    </div>
-                    <div class="bg-green-100 p-3 rounded-xl">
-                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/>
-                        </svg>
-                    </div>
-                </div>
+                <p class="text-gray-500 text-xs font-medium">Barang Masuk</p>
+                <p class="text-2xl font-bold text-green-600" id="totalMasuk">0</p>
             </div>
             <div class="bg-white rounded-2xl card-shadow p-5 border-l-4 border-red-600">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-xs font-medium">Barang Keluar</p>
-                        <p class="text-2xl font-bold text-red-600" id="totalKeluar">0</p>
-                    </div>
-                    <div class="bg-red-100 p-3 rounded-xl">
-                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6"/>
-                        </svg>
-                    </div>
-                </div>
+                <p class="text-gray-500 text-xs font-medium">Barang Keluar</p>
+                <p class="text-2xl font-bold text-red-600" id="totalKeluar">0</p>
             </div>
             <div class="bg-white rounded-2xl card-shadow p-5 border-l-4 border-yellow-500">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <p class="text-gray-500 text-xs font-medium">Menjelang Expired</p>
-                        <p class="text-2xl font-bold text-yellow-600" id="totalExpired">0</p>
-                    </div>
-                    <div class="bg-yellow-100 p-3 rounded-xl">
-                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/>
-                        </svg>
-                    </div>
-                </div>
+                <p class="text-gray-500 text-xs font-medium">Menjelang Expired</p>
+                <p class="text-2xl font-bold text-yellow-600" id="totalExpired">0</p>
             </div>
         </div>
 
@@ -203,146 +129,53 @@
             <div class="lg:col-span-2">
                 <div class="bg-white rounded-2xl card-shadow p-6">
                     <div class="flex items-center justify-between mb-6">
-                        <h2 class="text-xl font-bold text-gray-800 flex items-center">
-                            <svg class="w-6 h-6 mr-2 red-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                            </svg>
-                            Form Input Bahan Baku
-                        </h2>
+                        <h2 class="text-xl font-bold text-gray-800">Form Input Transaksi</h2>
                         <button onclick="addRow()" class="gradient-btn text-white px-4 py-2 rounded-xl text-sm font-medium transition flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                            </svg>
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
                             Tambah Baris
                         </button>
                     </div>
-
                     <div id="formContainer" class="space-y-4"></div>
-
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <button onclick="submitAll()" id="submitBtn" class="gradient-btn text-white px-8 py-3 rounded-xl font-medium transition flex items-center btn-pulse">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
-                            </svg>
+                        <button onclick="submitAll()" class="gradient-btn text-white px-8 py-3 rounded-xl font-medium transition flex items-center btn-pulse">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
                             Kirim ke Google Sheets
                         </button>
-                        <button onclick="clearAll()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition">
-                            Reset Form
-                        </button>
-                        <button onclick="exportLocal()" class="red-bg-light hover:bg-red-200 red-accent px-6 py-3 rounded-xl font-medium transition flex items-center">
-                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                            Export CSV
-                        </button>
+                        <button onclick="clearAll()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-xl font-medium transition">Reset Form</button>
+                        <button onclick="exportLocal()" class="red-bg-light hover:bg-red-200 red-accent px-6 py-3 rounded-xl font-medium transition">Export CSV</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Recent Entries Sidebar -->
+            <!-- Sidebar -->
             <div class="lg:col-span-1">
                 <div class="bg-white rounded-2xl card-shadow p-6">
-                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
-                        <svg class="w-5 h-5 mr-2 red-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        Riwayat Input
-                    </h3>
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Riwayat Input Lokal</h3>
                     <div id="recentEntries" class="space-y-3 max-h-96 overflow-y-auto">
-                        <p class="text-gray-400 text-sm text-center py-8">Belum ada data</p>
+                        <p class="text-gray-400 text-sm text-center py-8">Belum ada data lokal</p>
                     </div>
                 </div>
-
                 <div class="bg-white rounded-2xl card-shadow p-6 mt-6">
-                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
-                        <svg class="w-5 h-5 mr-2 red-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        Informasi
-                    </h3>
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Informasi Sistem</h3>
                     <div class="space-y-3 text-sm">
-                        <div class="flex items-start space-x-2">
-                            <span class="text-green-500 mt-0.5">●</span>
-                            <span class="text-gray-600">Barang Masuk: Stok bertambah</span>
-                        </div>
-                        <div class="flex items-start space-x-2">
-                            <span class="text-red-500 mt-0.5">●</span>
-                            <span class="text-gray-600">Barang Keluar: Stok berkurang</span>
-                        </div>
-                        <div class="flex items-start space-x-2">
-                            <span class="text-yellow-500 mt-0.5">●</span>
-                            <span class="text-gray-600">Expired: Barang mendekati kadaluarsa</span>
-                        </div>
+                        <div class="flex items-start space-x-2"><span class="text-green-500 mt-0.5">●</span><span class="text-gray-600">Stok dihitung otomatis dari riwayat transaksi.</span></div>
+                        <div class="flex items-start space-x-2"><span class="text-red-500 mt-0.5">●</span><span class="text-gray-600">Setiap SKU memiliki sheet terpisah di Google Sheets.</span></div>
                         <div class="mt-4 p-3 red-bg-light rounded-xl">
-                            <p class="text-xs text-red-700">💡 <strong>Tip:</strong> Gunakan tombol "Tambah Baris" untuk input multiple data sekaligus.</p>
+                            <p class="text-xs text-red-700">💡 <strong>Tip:</strong> Klik tombol "Refresh Data" di atas untuk melihat update stok terbaru dari server.</p>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <!-- Data Table -->
-        <div class="mt-8 bg-white rounded-2xl card-shadow p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-gray-800 flex items-center">
-                    <svg class="w-5 h-5 mr-2 red-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                    </svg>
-                    Data yang Sudah Diinput
-                </h3>
-                <div class="flex items-center space-x-2">
-                    <input type="text" id="searchInput" placeholder="Cari data..." 
-                           class="px-4 py-2 border border-gray-300 rounded-xl text-sm" oninput="filterTable()">
-                    <button onclick="loadFromSheet()" class="red-bg-light hover:bg-red-200 red-accent px-4 py-2 rounded-xl text-sm font-medium transition flex items-center">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                        </svg>
-                        Refresh
-                    </button>
-                </div>
-            </div>
-            <div class="table-container">
-                <table class="w-full text-sm">
-                    <thead class="bg-red-50 sticky top-0">
-                        <tr>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">No</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Nama Barang</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Status</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">UOM</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Qty</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Stock Awal</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Stock Sisa</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">PIC</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Expired</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="dataTableBody" class="divide-y divide-gray-100">
-                        <tr>
-                            <td colspan="10" class="px-4 py-8 text-center text-gray-400">Belum ada data</td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </div>
 
         <!-- Footer -->
         <div class="mt-8 text-center text-sm text-gray-500 pb-6">
-            <div class="flex items-center justify-center space-x-2 mb-2">
-                <svg width="80" height="32" viewBox="0 0 240 100" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="240" height="100" rx="8" fill="#DC2626"/>
-                    <text x="120" y="68" font-family="Arial Black, sans-serif" font-size="52" font-weight="900" font-style="italic" fill="white" text-anchor="middle" letter-spacing="2">JAGO</text>
-                    <text x="120" y="90" font-family="Arial, sans-serif" font-size="12" font-weight="600" fill="white" text-anchor="middle" letter-spacing="4">COFFEE</text>
-                </svg>
-            </div>
             <p>© 2026 Jago Coffee Inventory Management System</p>
         </div>
     </div>
 
-    <!-- Toast Container -->
+    <!-- Toast & Loading -->
     <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
-
-    <!-- Loading Overlay -->
     <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
         <div class="bg-white rounded-2xl p-8 text-center">
             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
@@ -351,13 +184,21 @@
     </div>
 
     <script>
+        // Daftar 18 Bahan Baku Jago Coffee
+        const SKU_LIST = [
+            "SUSU UHT", "OATSIDE", "GULA AREN", "BROWN SUGAR", "GRANULATED SUGAR",
+            "MELCREAMER", "LIQUID CREAMER", "GARAM GURIH", "CHOCO POWDER", "MATCHA POWDER",
+            "VANILLA SYRUP", "CONDENSED CARNATION", "LEMON PURE", "LEMON EXTRACT",
+            "ORANGE VALENCIA", "ROBUSTA", "ARABICA", "SALTED SYRUP"
+        ];
+
         let CONFIG = {
             scriptUrl: localStorage.getItem('scriptUrl') || '',
             sheetId: localStorage.getItem('sheetId') || '1X06k2lfmOPrS_GupWgmYT4g4Rb06G0_82v3sqKcMvmM'
         };
-
         let entryCount = 0;
         let submittedData = JSON.parse(localStorage.getItem('submittedData') || '[]');
+        let currentStockData = {}; // Menyimpan data stok dari sheets
 
         document.addEventListener('DOMContentLoaded', function() {
             loadSettings();
@@ -365,109 +206,19 @@
             updateStats();
             renderTable();
             renderRecentEntries();
+            
+            // Auto load stok saat halaman dibuka jika URL sudah ada
+            if(CONFIG.scriptUrl) {
+                loadStockFromSheet();
+            }
         });
 
-        const SCRIPT_CODE = `// Paste this code in Google Apps Script (Extensions > Apps Script)
-function doPost(e) {
-  try {
-    Logger.log("=== doPost DIMULAI ===");
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName('MASTER DATA') || ss.getActiveSheet();
-    
-    if (!e || !e.postData || !e.postData.contents) {
-      Logger.log("ERROR: Tidak ada postData");
-      return ContentService.createTextOutput(JSON.stringify({
-        status: 'error', 
-        message: 'Tidak ada data'
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    var data = JSON.parse(e.postData.contents);
-    
-    if (data.action === 'getData') {
-      return ContentService.createTextOutput(JSON.stringify({
-        status: 'success',
-        data: sheet.getDataRange().getValues()
-      })).setMimeType(ContentService.MimeType.JSON);
-    }
-    
-    var rows = data.rows;
-    var timestamp = new Date().toLocaleString('id-ID');
-    
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      sheet.appendRow([
-        timestamp,
-        row.no,
-        row.namaBarang,
-        row.status,
-        row.uom,
-        row.qtyMasuk,
-        row.qtyKeluar,
-        row.stockAwal,
-        row.stockSisa,
-        row.namaPIC,
-        row.tanggalMasuk,
-        row.tanggalKeluar,
-        row.expiredDate,
-        row.keterangan
-      ]);
-    }
-    
-    Logger.log("=== doPost SELESAI ===");
-    return ContentService.createTextOutput(JSON.stringify({
-      status: 'success', 
-      message: rows.length + ' data tersimpan',
-      timestamp: timestamp
-    })).setMimeType(ContentService.MimeType.JSON);
-    
-  } catch(error) {
-    Logger.log("ERROR: " + error.toString());
-    return ContentService.createTextOutput(JSON.stringify({
-      status: 'error', 
-      message: error.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doGet(e) {
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName('MASTER DATA') || ss.getActiveSheet();
-    return ContentService.createTextOutput(JSON.stringify({
-      status: 'success', 
-      data: sheet.getDataRange().getValues()
-    })).setMimeType(ContentService.MimeType.JSON);
-  } catch(error) {
-    return ContentService.createTextOutput(JSON.stringify({
-      status: 'error', 
-      message: error.toString()
-    })).setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
-
-        function showScriptCode() {
-            const block = document.getElementById('scriptCodeBlock');
-            block.classList.toggle('hidden');
-            document.getElementById('scriptCode').textContent = SCRIPT_CODE;
-        }
-
-        function copyScript() {
-            navigator.clipboard.writeText(SCRIPT_CODE).then(() => {
-                showToast('Kode script berhasil disalin!', 'success');
-            });
-        }
-
-        function showSettings() {
-            document.getElementById('settingsPanel').classList.toggle('hidden');
-        }
-
+        function showSettings() { document.getElementById('settingsPanel').classList.toggle('hidden'); }
         function loadSettings() {
             document.getElementById('scriptUrl').value = CONFIG.scriptUrl;
             document.getElementById('sheetId').value = CONFIG.sheetId;
             updateConnectionStatus();
         }
-
         function saveSettings() {
             CONFIG.scriptUrl = document.getElementById('scriptUrl').value.trim();
             CONFIG.sheetId = document.getElementById('sheetId').value.trim();
@@ -475,75 +226,150 @@ function doGet(e) {
             localStorage.setItem('sheetId', CONFIG.sheetId);
             updateConnectionStatus();
             showToast('Pengaturan berhasil disimpan!', 'success');
+            loadStockFromSheet(); // Reload stok setelah save
         }
-
         function updateConnectionStatus() {
             const dot = document.getElementById('statusDot');
             const text = document.getElementById('statusText');
-            if (CONFIG.scriptUrl) {
-                dot.className = 'w-3 h-3 rounded-full bg-green-400';
-                text.textContent = 'Terhubung';
-            } else {
-                dot.className = 'w-3 h-3 rounded-full bg-yellow-400';
-                text.textContent = 'Belum Terhubung';
+            if (CONFIG.scriptUrl) { dot.className = 'w-3 h-3 rounded-full bg-green-400'; text.textContent = 'Terhubung'; }
+            else { dot.className = 'w-3 h-3 rounded-full bg-yellow-400'; text.textContent = 'Belum Terhubung'; }
+        }
+        async function testConnection() {
+            const url = document.getElementById('scriptUrl').value.trim();
+            if (!url) { showToast('Masukkan URL terlebih dahulu!', 'error'); return; }
+            showLoading('Menguji koneksi...');
+            try {
+                await fetch(url, { method: 'POST', body: JSON.stringify({ action: 'test' }), headers: { 'Content-Type': 'text/plain' } });
+                showToast('Koneksi berhasil! ✓', 'success');
+                document.getElementById('statusDot').className = 'w-3 h-3 rounded-full bg-green-400';
+                document.getElementById('statusText').textContent = 'Terhubung';
+            } catch (e) { showToast('Koneksi gagal. Periksa URL.', 'error'); }
+            hideLoading();
+        }
+
+        // --- FITUR BARU: LOAD STOK DARI SHEETS ---
+        async function loadStockFromSheet() {
+            if (!CONFIG.scriptUrl) { 
+                document.getElementById('stockLoading').innerHTML = 'URL belum diatur. Silakan setup koneksi dulu.';
+                return; 
+            }
+            
+            const grid = document.getElementById('stockGrid');
+            const refreshIcon = document.getElementById('refreshIcon');
+            
+            // Tampilkan loading
+            grid.innerHTML = '<div class="col-span-full text-center py-8 text-gray-400">Sedang mengambil data stok...</div>';
+            refreshIcon.classList.remove('hidden');
+
+            try {
+                // Kita ambil data dari MASTER DATA untuk menghitung stok global
+                // Atau bisa juga ambil per sheet SKU kalau mau lebih detail
+                const response = await fetch(CONFIG.scriptUrl);
+                const result = await response.json();
+                
+                if (result.status === 'success' && result.data) {
+                    calculateStock(result.data);
+                    renderStockGrid();
+                    showToast('Data stok berhasil diperbarui!', 'success');
+                } else {
+                    grid.innerHTML = '<div class="col-span-full text-center py-8 text-red-400">Gagal memuat data. Cek koneksi atau script.</div>';
+                }
+            } catch (error) {
+                console.error(error);
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-red-400">Error koneksi. Pastikan Web App sudah di-deploy.</div>';
+            } finally {
+                refreshIcon.classList.add('hidden');
             }
         }
 
-        async function testConnection() {
-            const url = document.getElementById('scriptUrl').value.trim();
-            if (!url) {
-                showToast('Masukkan URL Google Apps Script terlebih dahulu!', 'error');
-                return;
-            }
-            showLoading('Menguji koneksi...');
-            try {
-                const response = await fetch(url + '?action=test', { method: 'GET' });
-                if (response.ok) {
-                    showToast('Koneksi berhasil! ✓', 'success');
-                    document.getElementById('statusDot').className = 'w-3 h-3 rounded-full bg-green-400';
-                    document.getElementById('statusText').textContent = 'Terhubung';
-                } else {
-                    showToast('Koneksi gagal. Periksa URL Anda.', 'error');
-                }
-            } catch (error) {
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        body: JSON.stringify({ action: 'test' }),
-                        headers: { 'Content-Type': 'text/plain' }
-                    });
-                    if (response.ok) {
-                        showToast('Koneksi berhasil! ✓', 'success');
-                    } else {
-                        showToast('Koneksi gagal. Periksa URL Anda.', 'error');
+        function calculateStock(data) {
+            // Reset stok
+            currentStockData = {};
+            SKU_LIST.forEach(sku => { currentStockData[sku] = { qty: 0, uom: '-' }; });
+
+            // Loop data dari sheets (asumsi row 0 adalah header)
+            // Struktur MASTER DATA: [Timestamp, No, Nama Barang, Status, UOM, Qty Masuk, Qty Keluar, PIC, ...]
+            for (let i = 1; i < data.length; i++) {
+                const row = data[i];
+                const skuName = row[2]; // Kolom C: Nama Barang
+                const status = row[3];  // Kolom D: Status
+                const uom = row[4];     // Kolom E: UOM
+                const qtyMasuk = parseFloat(row[5]) || 0; // Kolom F
+                const qtyKeluar = parseFloat(row[6]) || 0; // Kolom G
+
+                if (SKU_LIST.includes(skuName)) {
+                    if (!currentStockData[skuName]) currentStockData[skuName] = { qty: 0, uom: uom };
+                    
+                    // Update UOM jika ada transaksi
+                    if(uom) currentStockData[skuName].uom = uom;
+
+                    if (status === 'Barang Masuk') {
+                        currentStockData[skuName].qty += qtyMasuk;
+                    } else if (status === 'Barang Keluar' || status === 'Expired Barang') {
+                        currentStockData[skuName].qty -= qtyKeluar;
                     }
-                } catch (e) {
-                    showToast('Tidak dapat terhubung. Pastikan URL benar dan Web App sudah di-deploy.', 'error');
                 }
             }
-            hideLoading();
         }
+
+        function renderStockGrid() {
+            const grid = document.getElementById('stockGrid');
+            grid.innerHTML = '';
+
+            SKU_LIST.forEach(sku => {
+                const data = currentStockData[sku] || { qty: 0, uom: '-' };
+                const qty = data.qty;
+                const uom = data.uom;
+                
+                // Tentukan warna berdasarkan jumlah stok
+                let colorClass = 'bg-white border-gray-200';
+                let textClass = 'text-gray-800';
+                if (qty <= 0) {
+                    colorClass = 'bg-red-50 border-red-200';
+                    textClass = 'text-red-600';
+                } else if (qty < 10) { // Threshold warning bisa disesuaikan
+                    colorClass = 'bg-yellow-50 border-yellow-200';
+                    textClass = 'text-yellow-700';
+                } else {
+                    colorClass = 'bg-green-50 border-green-200';
+                    textClass = 'text-green-700';
+                }
+
+                const card = document.createElement('div');
+                card.className = `${colorClass} border rounded-xl p-4 flex flex-col justify-between h-24 transition hover:shadow-md`;
+                card.innerHTML = `
+                    <div class="text-xs font-bold text-gray-500 uppercase truncate" title="${sku}">${sku}</div>
+                    <div class="flex items-end justify-between">
+                        <div class="${textClass} text-2xl font-black">${qty.toLocaleString('id-ID')}</div>
+                        <div class="text-xs font-medium text-gray-400 mb-1">${uom}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        // -----------------------------------------
 
         function addRow() {
             entryCount++;
             const container = document.getElementById('formContainer');
             const today = new Date().toISOString().split('T')[0];
-            
+            const skuOptions = SKU_LIST.map(sku => `<option value="${sku}">${sku}</option>`).join('');
+
             const rowHtml = `
                 <div class="input-row bg-gray-50 rounded-xl p-4 border border-gray-200" id="row-${entryCount}">
                     <div class="flex items-center justify-between mb-3">
                         <span class="red-bg-light red-accent px-3 py-1 rounded-lg text-xs font-bold">Entry #${entryCount}</span>
-                        <button onclick="removeRow(${entryCount})" class="text-red-400 hover:text-red-600 transition" title="Hapus baris">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                            </svg>
+                        <button onclick="removeRow(${entryCount})" class="text-red-400 hover:text-red-600 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                         </button>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">Nama Barang *</label>
-                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   placeholder="Nama bahan baku" data-field="namaBarang" required>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" data-field="namaBarang" required>
+                                <option value="">Pilih Bahan Baku</option>
+                                ${skuOptions}
+                            </select>
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">Status *</label>
@@ -558,61 +384,36 @@ function doGet(e) {
                             <label class="block text-xs font-medium text-gray-600 mb-1">UOM *</label>
                             <select class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" data-field="uom">
                                 <option value="">Pilih UOM</option>
-                                <option value="Kg">Kg</option>
-                                <option value="Gram">Gram</option>
-                                <option value="Liter">Liter</option>
-                                <option value="Ml">Ml</option>
-                                <option value="Pcs">Pcs</option>
-                                <option value="Box">Box</option>
-                                <option value="Pack">Pack</option>
-                                <option value="Sak">Sak</option>
-                                <option value="Drum">Drum</option>
-                                <option value="Roll">Roll</option>
-                                <option value="Lembar">Lembar</option>
-                                <option value="Unit">Unit</option>
-                                <option value="Set">Set</option>
-                                <option value="Batch">Batch</option>
+                                <option value="Kg">Kg</option><option value="Gram">Gram</option><option value="Liter">Liter</option>
+                                <option value="Ml">Ml</option><option value="Pcs">Pcs</option><option value="Box">Box</option>
+                                <option value="Pack">Pack</option><option value="Sak">Sak</option><option value="Drum">Drum</option>
+                                <option value="Roll">Roll</option><option value="Lembar">Lembar</option><option value="Unit">Unit</option>
+                                <option value="Set">Set</option><option value="Batch">Batch</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">Qty</label>
-                            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   placeholder="0" data-field="qty" min="0" step="0.01">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Stock Awal</label>
-                            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   placeholder="0" data-field="stockAwal" min="0" step="0.01">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-gray-600 mb-1">Stock Sisa</label>
-                            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   placeholder="0" data-field="stockSisa" min="0" step="0.01">
+                            <input type="number" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="0" data-field="qty" min="0" step="0.01">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">Nama PIC *</label>
-                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   placeholder="Nama penanggung jawab" data-field="namaPIC">
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="Nama penanggung jawab" data-field="namaPIC">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">Tanggal Masuk</label>
-                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   data-field="tanggalMasuk" value="${today}">
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" data-field="tanggalMasuk" value="${today}">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">Tanggal Keluar</label>
-                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   data-field="tanggalKeluar">
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" data-field="tanggalKeluar">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-600 mb-1">Expired Date</label>
-                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   data-field="expiredDate">
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" data-field="expiredDate">
                         </div>
                         <div class="md:col-span-2">
                             <label class="block text-xs font-medium text-gray-600 mb-1">Keterangan</label>
-                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" 
-                                   placeholder="Keterangan tambahan" data-field="keterangan">
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" placeholder="Keterangan tambahan" data-field="keterangan">
                         </div>
                     </div>
                 </div>
@@ -622,319 +423,137 @@ function doGet(e) {
 
         function removeRow(id) {
             const row = document.getElementById(`row-${id}`);
-            if (row) {
-                row.style.animation = 'slideIn 0.2s ease-in reverse';
-                setTimeout(() => row.remove(), 200);
-            }
+            if (row) { row.style.animation = 'slideIn 0.2s ease-in reverse'; setTimeout(() => row.remove(), 200); }
         }
-
         function toggleFields(select, rowId) {
             const row = document.getElementById(`row-${rowId}`);
             row.classList.remove('border-green-300', 'border-red-300', 'border-yellow-300');
-            if (select.value === 'Barang Masuk') {
-                row.classList.add('border-green-300');
-            } else if (select.value === 'Barang Keluar') {
-                row.classList.add('border-red-300');
-            } else if (select.value === 'Expired Barang') {
-                row.classList.add('border-yellow-300');
-            }
+            if (select.value === 'Barang Masuk') row.classList.add('border-green-300');
+            else if (select.value === 'Barang Keluar') row.classList.add('border-red-300');
+            else if (select.value === 'Expired Barang') row.classList.add('border-yellow-300');
         }
-
         function collectFormData() {
             const rows = document.querySelectorAll('.input-row');
-            const data = [];
-            let no = 1;
-
+            const data = []; let no = 1;
             rows.forEach(row => {
                 const fields = {};
-                row.querySelectorAll('[data-field]').forEach(input => {
-                    fields[input.dataset.field] = input.value;
-                });
-
-                if (fields.namaBarang && fields.namaBarang.trim() !== '') {
-                    fields.no = no++;
-                    data.push(fields);
-                }
+                row.querySelectorAll('[data-field]').forEach(input => { fields[input.dataset.field] = input.value; });
+                if (fields.namaBarang && fields.namaBarang !== '') { fields.no = no++; data.push(fields); }
             });
-
             return data;
         }
 
-        // --- BAGIAN INI YANG SUDAH DIPERBAIKI ---
         async function submitAll() {
             const data = collectFormData();
-            
-            if (data.length === 0) {
-                showToast('Silakan isi minimal satu data bahan baku!', 'error');
-                return;
-            }
-
-            // Validasi
+            if (data.length === 0) { showToast('Silakan isi minimal satu data!', 'error'); return; }
             for (let i = 0; i < data.length; i++) {
                 if (!data[i].status || !data[i].namaPIC || !data[i].uom) {
-                    showToast(`Entry #${i+1}: Lengkapi Status, PIC, dan UOM!`, 'error');
-                    return;
+                    showToast(`Entry #${i+1}: Lengkapi Status, PIC, dan UOM!`, 'error'); return;
                 }
             }
-
-            if (!CONFIG.scriptUrl) {
-                showToast('URL belum diatur. Data disimpan secara lokal.', 'warning');
-                saveDataLocally(data);
-                return;
-            }
-
-            showLoading('Mengirim ' + data.length + ' data ke Google Sheets...');
-
+            if (!CONFIG.scriptUrl) { showToast('URL belum diatur. Data disimpan lokal.', 'warning'); saveDataLocally(data); return; }
+            
+            showLoading('Mengirim ' + data.length + ' data...');
             try {
-                // 1. Siapkan Payload JSON dulu
                 const payload = JSON.stringify({
                     action: 'insert',
                     rows: data.map(d => ({
-                        no: d.no,
-                        namaBarang: d.namaBarang,
-                        status: d.status,
-                        uom: d.uom,
+                        no: d.no, namaBarang: d.namaBarang, status: d.status, uom: d.uom,
                         qtyMasuk: d.status === 'Barang Masuk' ? (d.qty || 0) : 0,
                         qtyKeluar: d.status === 'Barang Keluar' ? (d.qty || 0) : 0,
-                        stockAwal: d.stockAwal || 0,
-                        stockSisa: d.stockSisa || 0,
-                        namaPIC: d.namaPIC,
-                        tanggalMasuk: d.tanggalMasuk || '',
-                        tanggalKeluar: d.tanggalKeluar || '',
-                        expiredDate: d.expiredDate || '',
+                        namaPIC: d.namaPIC, tanggalMasuk: d.tanggalMasuk || '',
+                        tanggalKeluar: d.tanggalKeluar || '', expiredDate: d.expiredDate || '',
                         keterangan: d.keterangan || ''
                     }))
                 });
-
-                // 2. Kirim Fetch TANPA mode: 'no-cors'
-                await fetch(CONFIG.scriptUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'text/plain;charset=utf-8',
-                    },
-                    body: payload
-                });
-
-                // 3. Jika sampai sini, anggap sukses
+                await fetch(CONFIG.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
                 saveDataLocally(data);
                 showToast(`${data.length} data berhasil dikirim! ✓`, 'success');
                 clearAll();
                 
+                // Auto refresh stok setelah kirim data
+                setTimeout(() => loadStockFromSheet(), 1000); 
             } catch (error) {
-                console.error('Error:', error);
-                saveDataLocally(data);
+                console.error(error); saveDataLocally(data);
                 showToast('Gagal kirim online. Data disimpan lokal.', 'warning');
             }
-
             hideLoading();
         }
-        // ---------------------------------------
 
         function saveDataLocally(data) {
             const timestamp = new Date().toLocaleString('id-ID');
-            data.forEach(d => {
-                d.timestamp = timestamp;
-                d.id = Date.now() + Math.random();
-            });
+            data.forEach(d => { d.timestamp = timestamp; d.id = Date.now() + Math.random(); });
             submittedData = [...submittedData, ...data];
             localStorage.setItem('submittedData', JSON.stringify(submittedData));
-            renderTable();
-            renderRecentEntries();
-            updateStats();
+            renderTable(); renderRecentEntries(); updateStats();
         }
-
-        function clearAll() {
-            document.getElementById('formContainer').innerHTML = '';
-            entryCount = 0;
-            addRow();
-        }
-
+        function clearAll() { document.getElementById('formContainer').innerHTML = ''; entryCount = 0; addRow(); }
+        
         function renderTable() {
             const tbody = document.getElementById('dataTableBody');
-            if (submittedData.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-8 text-center text-gray-400">Belum ada data</td></tr>';
-                return;
-            }
-
+            if(!tbody) return; // Safety check
+            if (submittedData.length === 0) { tbody.innerHTML = '<tr><td colspan="8" class="px-4 py-8 text-center text-gray-400">Belum ada data</td></tr>'; return; }
             const sorted = [...submittedData].reverse();
             tbody.innerHTML = sorted.map((d, i) => {
-                let statusClass = '';
-                if (d.status === 'Barang Masuk') statusClass = 'status-masuk';
-                else if (d.status === 'Barang Keluar') statusClass = 'status-keluar';
-                else statusClass = 'status-expired';
-
-                return `
-                    <tr class="hover:bg-red-50 transition">
-                        <td class="px-4 py-3 text-gray-600">${sorted.length - i}</td>
-                        <td class="px-4 py-3 font-medium text-gray-800">${d.namaBarang}</td>
-                        <td class="px-4 py-3"><span class="status-badge ${statusClass}">${d.status}</span></td>
-                        <td class="px-4 py-3 text-gray-600">${d.uom}</td>
-                        <td class="px-4 py-3 text-gray-600">${d.qty || '-'}</td>
-                        <td class="px-4 py-3 text-gray-600">${d.stockAwal || '-'}</td>
-                        <td class="px-4 py-3 text-gray-600">${d.stockSisa || '-'}</td>
-                        <td class="px-4 py-3 text-gray-600">${d.namaPIC}</td>
-                        <td class="px-4 py-3 text-gray-600">${d.expiredDate || '-'}</td>
-                        <td class="px-4 py-3">
-                            <button onclick="deleteEntry(${d.id})" class="text-red-400 hover:text-red-600 transition" title="Hapus">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                </svg>
-                            </button>
-                        </td>
-                    </tr>
-                `;
+                let sc = d.status === 'Barang Masuk' ? 'status-masuk' : d.status === 'Barang Keluar' ? 'status-keluar' : 'status-expired';
+                return `<tr class="hover:bg-red-50 transition">
+                    <td class="px-4 py-3 text-gray-600">${sorted.length - i}</td>
+                    <td class="px-4 py-3 font-medium text-gray-800">${d.namaBarang}</td>
+                    <td class="px-4 py-3"><span class="status-badge ${sc}">${d.status}</span></td>
+                    <td class="px-4 py-3 text-gray-600">${d.uom}</td>
+                    <td class="px-4 py-3 text-gray-600">${d.qty || '-'}</td>
+                    <td class="px-4 py-3 text-gray-600">${d.namaPIC}</td>
+                    <td class="px-4 py-3 text-gray-600">${d.expiredDate || '-'}</td>
+                    <td class="px-4 py-3"><button onclick="deleteEntry(${d.id})" class="text-red-400 hover:text-red-600">🗑️</button></td>
+                </tr>`;
             }).join('');
         }
-
         function deleteEntry(id) {
             if (confirm('Hapus data ini?')) {
                 submittedData = submittedData.filter(d => d.id !== id);
                 localStorage.setItem('submittedData', JSON.stringify(submittedData));
-                renderTable();
-                renderRecentEntries();
-                updateStats();
-                showToast('Data berhasil dihapus', 'success');
+                renderTable(); renderRecentEntries(); updateStats();
             }
         }
-
         function renderRecentEntries() {
-            const container = document.getElementById('recentEntries');
-            if (submittedData.length === 0) {
-                container.innerHTML = '<p class="text-gray-400 text-sm text-center py-8">Belum ada data</p>';
-                return;
-            }
-
-            const recent = [...submittedData].reverse().slice(0, 10);
-            container.innerHTML = recent.map(d => {
-                let icon = '';
-                let color = '';
-                if (d.status === 'Barang Masuk') {
-                    icon = '↑';
-                    color = 'text-green-500 bg-green-50';
-                } else if (d.status === 'Barang Keluar') {
-                    icon = '↓';
-                    color = 'text-red-500 bg-red-50';
-                } else {
-                    icon = '⚠';
-                    color = 'text-yellow-500 bg-yellow-50';
-                }
-
-                return `
-                    <div class="flex items-center space-x-3 p-3 rounded-xl hover:bg-red-50 transition">
-                        <div class="w-8 h-8 rounded-lg ${color} flex items-center justify-center font-bold text-sm">${icon}</div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-medium text-gray-800 truncate">${d.namaBarang}</p>
-                            <p class="text-xs text-gray-500">${d.namaPIC} • ${d.uom}</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-xs text-gray-500">${d.timestamp ? d.timestamp.split(',')[0] : ''}</p>
-                        </div>
-                    </div>
-                `;
+            const c = document.getElementById('recentEntries');
+            if (submittedData.length === 0) { c.innerHTML = '<p class="text-gray-400 text-sm text-center py-8">Belum ada data lokal</p>'; return; }
+            c.innerHTML = [...submittedData].reverse().slice(0, 10).map(d => {
+                let ic = d.status === 'Barang Masuk' ? '↑ text-green-500 bg-green-50' : d.status === 'Barang Keluar' ? '↓ text-red-500 bg-red-50' : '⚠ text-yellow-500 bg-yellow-50';
+                return `<div class="flex items-center space-x-3 p-3 rounded-xl hover:bg-red-50 transition">
+                    <div class="w-8 h-8 rounded-lg ${ic.split(' ').slice(1).join(' ')} flex items-center justify-center font-bold text-sm">${ic.split(' ')[0]}</div>
+                    <div class="flex-1 min-w-0"><p class="text-sm font-medium text-gray-800 truncate">${d.namaBarang}</p><p class="text-xs text-gray-500">${d.namaPIC} • ${d.uom}</p></div>
+                    <div class="text-right"><p class="text-xs text-gray-500">${d.timestamp ? d.timestamp.split(',')[0] : ''}</p></div>
+                </div>`;
             }).join('');
         }
-
         function updateStats() {
             document.getElementById('totalEntry').textContent = submittedData.length;
             document.getElementById('totalMasuk').textContent = submittedData.filter(d => d.status === 'Barang Masuk').length;
             document.getElementById('totalKeluar').textContent = submittedData.filter(d => d.status === 'Barang Keluar').length;
-            
-            const today = new Date();
-            const thirtyDays = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
-            document.getElementById('totalExpired').textContent = submittedData.filter(d => {
-                if (!d.expiredDate) return false;
-                const expDate = new Date(d.expiredDate);
-                return expDate <= thirtyDays;
-            }).length;
+            const thirtyDays = new Date(new Date().getTime() + 30 * 24 * 60 * 60 * 1000);
+            document.getElementById('totalExpired').textContent = submittedData.filter(d => d.expiredDate && new Date(d.expiredDate) <= thirtyDays).length;
         }
-
-        function filterTable() {
-            const query = document.getElementById('searchInput').value.toLowerCase();
-            const rows = document.querySelectorAll('#dataTableBody tr');
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(query) ? '' : 'none';
-            });
-        }
-
         function exportLocal() {
-            if (submittedData.length === 0) {
-                showToast('Tidak ada data untuk diexport', 'error');
-                return;
-            }
-
-            const headers = ['No', 'Nama Barang', 'Status', 'UOM', 'Qty', 'Stock Awal', 'Stock Sisa', 'PIC', 'Tanggal Masuk', 'Tanggal Keluar', 'Expired Date', 'Keterangan', 'Timestamp'];
-            const csvContent = [
-                headers.join(','),
-                ...submittedData.map(d => [
-                    d.no, d.namaBarang, d.status, d.uom, d.qty || '', d.stockAwal || '', 
-                    d.stockSisa || '', d.namaPIC, d.tanggalMasuk || '', d.tanggalKeluar || '', 
-                    d.expiredDate || '', d.keterangan || '', d.timestamp || ''
-                ].map(v => `"${v}"`).join(','))
-            ].join('\n');
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `bahan_baku_jago_${new Date().toISOString().split('T')[0]}.csv`;
-            link.click();
-            showToast('File CSV berhasil diunduh!', 'success');
+            if (submittedData.length === 0) { showToast('Tidak ada data', 'error'); return; }
+            const h = ['No','Nama Barang','Status','UOM','Qty','PIC','Tanggal Masuk','Tanggal Keluar','Expired','Keterangan','Timestamp'];
+            const csv = [h.join(','), ...submittedData.map(d => [d.no,d.namaBarang,d.status,d.uom,d.qty||'',d.namaPIC,d.tanggalMasuk||'',d.tanggalKeluar||'',d.expiredDate||'',d.keterangan||'',d.timestamp||''].map(v=>`"${v}"`).join(','))].join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = `jago_inventory_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+            showToast('CSV berhasil diunduh!', 'success');
         }
-
-        async function loadFromSheet() {
-            if (!CONFIG.scriptUrl) {
-                showToast('URL Google Apps Script belum diatur!', 'error');
-                return;
-            }
-            showLoading('Memuat data dari Google Sheets...');
-            try {
-                const response = await fetch(CONFIG.scriptUrl);
-                const result = await response.json();
-                if (result.status === 'success' && result.data) {
-                    showToast('Data berhasil dimuat dari Google Sheets!', 'success');
-                }
-            } catch (error) {
-                showToast('Gagal memuat data. Periksa koneksi.', 'error');
-            }
-            hideLoading();
+        
+        function showToast(msg, type='info') {
+            const c = document.getElementById('toastContainer');
+            const colors = { success:'bg-red-600', error:'bg-red-700', warning:'bg-yellow-500', info:'bg-red-500' };
+            const icons = { success:'✓', error:'✕', warning:'⚠', info:'ℹ' };
+            const t = document.createElement('div');
+            t.className = `toast ${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg flex items-center space-x-2 text-sm font-medium`;
+            t.innerHTML = `<span class="text-lg">${icons[type]}</span><span>${msg}</span>`;
+            c.appendChild(t);
+            setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(100%)'; t.style.transition='all 0.3s'; setTimeout(()=>t.remove(),300); }, 4000);
         }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const colors = {
-                success: 'bg-red-600',
-                error: 'bg-red-700',
-                warning: 'bg-yellow-500',
-                info: 'bg-red-500'
-            };
-            const icons = {
-                success: '✓',
-                error: '✕',
-                warning: '⚠',
-                info: 'ℹ'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `toast ${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg flex items-center space-x-2 text-sm font-medium`;
-            toast.innerHTML = `<span class="text-lg">${icons[type]}</span><span>${message}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateX(100%)';
-                toast.style.transition = 'all 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 4000);
-        }
-
-        function showLoading(text = 'Memproses...') {
-            document.getElementById('loadingText').textContent = text;
-            document.getElementById('loadingOverlay').classList.remove('hidden');
-        }
-
-        function hideLoading() {
-            document.getElementById('loadingOverlay').classList.add('hidden');
-        }
+        function showLoading(t='Memproses...') { document.getElementById('loadingText').textContent=t; document.getElementById('loadingOverlay').classList.remove('hidden'); }
+        function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
     </script>
 </body>
 </html>
