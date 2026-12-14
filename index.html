@@ -228,21 +228,34 @@
         // currentSkuList adalah gabungan DEFAULT_SKUS + SKU dari Sheets
         let currentSkuList = [...DEFAULT_SKUS]; 
 
-        document.addEventListener('DOMContentLoaded', function() {
-            loadSettings();
-            addRow();
-            updateStats();
-            renderTable();
-            renderRecentEntries();
-            
-            if(CONFIG.scriptUrl) {
+      document.addEventListener('DOMContentLoaded', function() {
+    loadSettings();
+    addRow();
+    updateStats();
+    renderTable();
+    renderRecentEntries();
+    
+    if(CONFIG.scriptUrl) {
+        loadStockFromSheet();
+        loadSkuListFromSheet();
+        
+        // Auto-refresh tiap 30 detik (biar HP-Laptop sync otomatis)
+        setInterval(() => {
+            loadStockFromSheet();
+            loadSkuListFromSheet();
+        }, 30000);
+        
+        // Refresh juga saat tab kembali aktif
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
                 loadStockFromSheet();
-                loadSkuListFromSheet(); // Load SKU tambahan dari sheets
-            } else {
-                // Kalau belum ada URL, pakai default aja dulu
-                refreshFormDropdowns();
+                loadSkuListFromSheet();
             }
         });
+    } else {
+        refreshFormDropdowns();
+    }
+});
 
         function showSettings() { document.getElementById('settingsPanel').classList.toggle('hidden'); }
         function loadSettings() {
@@ -281,27 +294,28 @@
 
         // --- MANAJEMEN SKU DINAMIS ---
         async function loadSkuListFromSheet() {
-            if (!CONFIG.scriptUrl) return;
-            try {
-                // Fetch hanya daftar SKU custom dari sheet MASTER_SKU
-                const response = await fetch(CONFIG.scriptUrl + '?action=getSkus');
-                const result = await response.json();
-                
-                if (result.status === 'success' && result.skus) {
-                    // Gabungkan Default + Custom dari Sheets (hilangkan duplikat)
-                    const customSkus = result.skus.filter(s => !DEFAULT_SKUS.includes(s));
-                    currentSkuList = [...DEFAULT_SKUS, ...customSkus];
-                    
-                    renderSkuListInModal();
-                    refreshFormDropdowns();
-                }
-            } catch (error) { 
-                console.error("Gagal load SKU:", error); 
-                // Fallback ke default kalau error
-                currentSkuList = [...DEFAULT_SKUS];
-                refreshFormDropdowns();
-            }
+    if (!CONFIG.scriptUrl) return;
+    try {
+        const response = await fetch(CONFIG.scriptUrl + '?action=getSkus');
+        const result = await response.json();
+        
+        if (result.status === 'success' && result.skus) {
+            const customSkus = result.skus.filter(s => !DEFAULT_SKUS.includes(s));
+            currentSkuList = [...DEFAULT_SKUS, ...customSkus];
+            
+            renderSkuListInModal();
+            refreshFormDropdowns();
+        } else {
+            console.warn('Gagal load SKU dari Sheets, pakai default:', result.message);
+            currentSkuList = [...DEFAULT_SKUS];
+            refreshFormDropdowns();
         }
+    } catch (error) { 
+        console.error("Gagal load SKU:", error); 
+        currentSkuList = [...DEFAULT_SKUS];
+        refreshFormDropdowns();
+    }
+}
 
         function renderSkuListInModal() {
             const container = document.getElementById('skuListContainer');
