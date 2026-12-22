@@ -33,8 +33,6 @@
         .stock-list::-webkit-scrollbar { width: 4px; }
         .stock-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         .loading-input { background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23DC2626" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>'); background-repeat: no-repeat; background-position: right 8px center; background-size: 16px; }
-        
-        /* Modal Styles */
         .modal-backdrop { background-color: rgba(0,0,0,0.5); backdrop-filter: blur(4px); }
         .modal-content { animation: modalSlide 0.3s ease-out; }
         @keyframes modalSlide { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
@@ -76,7 +74,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Google Apps Script Web App URL</label>
-                    <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/..." class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm">
+                    <input type="text" id="scriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Google Sheet ID</label>
@@ -170,6 +168,37 @@
             </div>
         </div>
 
+        <!-- Data Table -->
+        <div class="mt-8 bg-white rounded-2xl card-shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-800">Data yang Sudah Diinput</h3>
+                <div class="flex items-center space-x-2">
+                    <input type="text" id="searchInput" placeholder="Cari data..." class="px-4 py-2 border border-gray-300 rounded-xl text-sm" oninput="filterTable()">
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="w-full text-sm">
+                    <thead class="bg-red-50 sticky top-0">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">No</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Nama Barang</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Status</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">UOM</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Qty</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Stock Awal</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Stock Sisa</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">PIC</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Expired</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium red-accent uppercase">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="divide-y divide-gray-100">
+                        <tr><td colspan="10" class="px-4 py-8 text-center text-gray-400">Belum ada data</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <!-- Footer -->
         <div class="mt-8 text-center text-sm text-gray-500 pb-6">
             <p>© 2026 Jago Coffee Inventory Management System</p>
@@ -189,11 +218,10 @@
                 <div class="mb-6 p-4 bg-gray-50 rounded-xl border border-gray-200">
                     <h4 class="text-sm font-bold text-gray-700 mb-3">Tambah Bahan Baku Baru</h4>
                     <div class="flex space-x-2">
-                        <input type="text" id="newSkuName" placeholder="Nama Bahan Baku (misal: KOPI ROBUSTA)" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm uppercase">
+                        <input type="text" id="newSkuName" placeholder="Nama Bahan Baku (misal: KOPI DECAF)" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm uppercase">
                         <button onclick="addNewSku()" class="gradient-btn text-white px-4 py-2 rounded-lg text-sm font-medium transition">Tambah</button>
                     </div>
                 </div>
-                
                 <h4 class="text-sm font-bold text-gray-700 mb-3">Daftar Aktif (<span id="skuCount">0</span>)</h4>
                 <div id="skuListContainer" class="max-h-64 overflow-y-auto space-y-2 pr-1">
                     <div class="text-center text-gray-400 py-4">Memuat daftar...</div>
@@ -207,7 +235,7 @@
     <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
         <div class="bg-white rounded-2xl p-8 text-center">
             <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
-            <p class="text-gray-700 font-medium" id="loadingText">Mengirim data...</p>
+            <p class="text-gray-700 font-medium" id="loadingText">Memproses...</p>
         </div>
     </div>
 
@@ -224,38 +252,48 @@
         let entryCount = 0;
         let submittedData = JSON.parse(localStorage.getItem('submittedData') || '[]');
         let masterDataCache = []; 
-        
-        // currentSkuList adalah gabungan DEFAULT_SKUS + SKU dari Sheets
         let currentSkuList = [...DEFAULT_SKUS]; 
 
-      document.addEventListener('DOMContentLoaded', function() {
-    loadSettings();
-    addRow();
-    updateStats();
-    renderTable();
-    renderRecentEntries();
-    
-    if(CONFIG.scriptUrl) {
-        loadStockFromSheet();
-        loadSkuListFromSheet();
-        
-        // Auto-refresh tiap 30 detik (biar HP-Laptop sync otomatis)
-        setInterval(() => {
-            loadStockFromSheet();
-            loadSkuListFromSheet();
-        }, 30000);
-        
-        // Refresh juga saat tab kembali aktif
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
+        // ============================================
+        // HELPER: Universal POST fetch untuk GAS
+        // ============================================
+        async function gasFetch(payload) {
+            if (!CONFIG.scriptUrl) throw new Error('URL belum diatur');
+            const response = await fetch(CONFIG.scriptUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload),
+                redirect: 'follow'
+            });
+            return await response.json();
+        }
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            addRow();
+            updateStats();
+            renderTable();
+            renderRecentEntries();
+            
+            if(CONFIG.scriptUrl) {
                 loadStockFromSheet();
                 loadSkuListFromSheet();
+                setInterval(() => {
+                    loadStockFromSheet();
+                    loadSkuListFromSheet();
+                }, 30000);
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        loadStockFromSheet();
+                        loadSkuListFromSheet();
+                    }
+                });
+            } else {
+                refreshFormDropdowns();
+                document.getElementById('stockLoading').innerHTML = 'URL belum diatur. Klik ikon ⚙️ untuk setup koneksi.';
             }
         });
-    } else {
-        refreshFormDropdowns();
-    }
-});
 
         function showSettings() { document.getElementById('settingsPanel').classList.toggle('hidden'); }
         function loadSettings() {
@@ -264,7 +302,14 @@
             updateConnectionStatus();
         }
         function saveSettings() {
-            CONFIG.scriptUrl = document.getElementById('scriptUrl').value.trim();
+            let url = document.getElementById('scriptUrl').value.trim();
+            // Auto-fix URL: pastikan berakhiran /exec
+            if (url && !url.endsWith('/exec')) {
+                url = url.replace(/\/+$/, '') + '/exec';
+                document.getElementById('scriptUrl').value = url;
+                showToast('URL otomatis diperbaiki dengan menambahkan /exec', 'warning');
+            }
+            CONFIG.scriptUrl = url;
             CONFIG.sheetId = document.getElementById('sheetId').value.trim();
             localStorage.setItem('scriptUrl', CONFIG.scriptUrl);
             localStorage.setItem('sheetId', CONFIG.sheetId);
@@ -284,53 +329,47 @@
             if (!url) { showToast('Masukkan URL terlebih dahulu!', 'error'); return; }
             showLoading('Menguji koneksi...');
             try {
-                await fetch(url, { method: 'POST', body: JSON.stringify({ action: 'test' }), headers: { 'Content-Type': 'text/plain' } });
-                showToast('Koneksi berhasil! ✓', 'success');
-                document.getElementById('statusDot').className = 'w-3 h-3 rounded-full bg-green-400';
-                document.getElementById('statusText').textContent = 'Terhubung';
-            } catch (e) { showToast('Koneksi gagal. Periksa URL.', 'error'); }
+                const result = await gasFetch({ action: 'test' });
+                if (result.status === 'success') {
+                    showToast('Koneksi berhasil! ✓', 'success');
+                    document.getElementById('statusDot').className = 'w-3 h-3 rounded-full bg-green-400';
+                    document.getElementById('statusText').textContent = 'Terhubung';
+                } else {
+                    showToast('Koneksi gagal: ' + (result.message || 'Unknown'), 'error');
+                }
+            } catch (e) { showToast('Koneksi gagal. Periksa URL & deployment.', 'error'); }
             hideLoading();
         }
 
-        // --- MANAJEMEN SKU DINAMIS ---
+        // --- MANAJEMEN SKU DINAMIS (POST) ---
         async function loadSkuListFromSheet() {
-    if (!CONFIG.scriptUrl) return;
-    try {
-        const response = await fetch(CONFIG.scriptUrl + '?action=getSkus');
-        const result = await response.json();
-        
-        if (result.status === 'success' && result.skus) {
-            const customSkus = result.skus.filter(s => !DEFAULT_SKUS.includes(s));
-            currentSkuList = [...DEFAULT_SKUS, ...customSkus];
-            
-            renderSkuListInModal();
-            refreshFormDropdowns();
-        } else {
-            console.warn('Gagal load SKU dari Sheets, pakai default:', result.message);
-            currentSkuList = [...DEFAULT_SKUS];
-            refreshFormDropdowns();
+            if (!CONFIG.scriptUrl) return;
+            try {
+                const result = await gasFetch({ action: 'getSkus' });
+                if (result.status === 'success' && result.skus) {
+                    const customSkus = result.skus.filter(s => !DEFAULT_SKUS.includes(s));
+                    currentSkuList = [...DEFAULT_SKUS, ...customSkus];
+                    renderSkuListInModal();
+                    refreshFormDropdowns();
+                }
+            } catch (error) { 
+                console.error("Gagal load SKU:", error); 
+                currentSkuList = [...DEFAULT_SKUS];
+                refreshFormDropdowns();
+            }
         }
-    } catch (error) { 
-        console.error("Gagal load SKU:", error); 
-        currentSkuList = [...DEFAULT_SKUS];
-        refreshFormDropdowns();
-    }
-}
 
         function renderSkuListInModal() {
             const container = document.getElementById('skuListContainer');
             document.getElementById('skuCount').textContent = currentSkuList.length;
-            
             container.innerHTML = currentSkuList.map(sku => {
                 const isDefault = DEFAULT_SKUS.includes(sku);
-                // Tombol hapus cuma muncul untuk SKU custom (bukan default)
                 const deleteBtn = isDefault ? '' : `
                     <button onclick="deleteSku('${sku}')" class="text-gray-400 hover:text-red-600 p-1 rounded transition" title="Hapus SKU">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>`;
-                
                 return `
-                <div class="flex items-center justify-between p-3 ${isDefault ? 'bg-gray-50' : 'bg-white'} rounded-lg border border-gray-200 group hover:border-red-300 transition">
+                <div class="flex items-center justify-between p-3 ${isDefault ? 'bg-gray-50' : 'bg-white'} rounded-lg border border-gray-200 hover:border-red-300 transition">
                     <span class="text-sm font-medium text-gray-700 truncate">${sku} ${isDefault ? '<span class="text-xs text-gray-400 ml-1">(Default)</span>' : ''}</span>
                     ${deleteBtn}
                 </div>`;
@@ -340,50 +379,36 @@
         async function addNewSku() {
             const input = document.getElementById('newSkuName');
             const namaSku = input.value.trim().toUpperCase();
-            
             if (!namaSku) { showToast('Nama bahan baku tidak boleh kosong!', 'error'); return; }
-            if (currentSkuList.includes(namaSku)) { showToast('Bahan baku sudah ada dalam daftar!', 'warning'); return; }
-
+            if (currentSkuList.includes(namaSku)) { showToast('Bahan baku sudah ada!', 'warning'); return; }
             showLoading('Menambahkan bahan baku...');
             try {
-                await fetch(CONFIG.scriptUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'addSku', namaSku: namaSku, satuan: 'Unit' })
-                });
-                
-                // Update local state langsung biar responsif
-                currentSkuList.push(namaSku);
-                renderSkuListInModal();
-                refreshFormDropdowns();
-                
-                showToast('Bahan baku berhasil ditambahkan!', 'success');
-                input.value = '';
+                const result = await gasFetch({ action: 'addSku', namaSku: namaSku, satuan: 'Unit' });
+                if (result.status === 'success') {
+                    currentSkuList.push(namaSku);
+                    renderSkuListInModal();
+                    refreshFormDropdowns();
+                    showToast('Bahan baku berhasil ditambahkan!', 'success');
+                    input.value = '';
+                } else {
+                    showToast(result.message || 'Gagal menambahkan', 'error');
+                }
             } catch (error) { showToast('Gagal menambahkan bahan baku.', 'error'); }
             hideLoading();
         }
 
         async function deleteSku(namaSku) {
-            if (DEFAULT_SKUS.includes(namaSku)) {
-                showToast('SKU Default tidak bisa dihapus!', 'warning'); 
-                return;
-            }
+            if (DEFAULT_SKUS.includes(namaSku)) { showToast('SKU Default tidak bisa dihapus!', 'warning'); return; }
             if (!confirm(`Yakin ingin menghapus "${namaSku}" dari daftar?`)) return;
-            
             showLoading('Menghapus bahan baku...');
             try {
-                await fetch(CONFIG.scriptUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: 'deleteSku', namaSku: namaSku })
-                });
-                
-                // Update local state langsung
-                currentSkuList = currentSkuList.filter(s => s !== namaSku);
-                renderSkuListInModal();
-                refreshFormDropdowns();
-                
-                showToast('Bahan baku berhasil dihapus!', 'success');
+                const result = await gasFetch({ action: 'deleteSku', namaSku: namaSku });
+                if (result.status === 'success') {
+                    currentSkuList = currentSkuList.filter(s => s !== namaSku);
+                    renderSkuListInModal();
+                    refreshFormDropdowns();
+                    showToast('Bahan baku berhasil dihapus!', 'success');
+                }
             } catch (error) { showToast('Gagal menghapus bahan baku.', 'error'); }
             hideLoading();
         }
@@ -394,26 +419,22 @@
         }
         function closeSkuModal() { document.getElementById('skuModal').classList.add('hidden'); }
 
-        // Update semua dropdown Nama Barang di form secara real-time
         function refreshFormDropdowns() {
             const selects = document.querySelectorAll('select[data-field="namaBarang"]');
             const options = currentSkuList.map(sku => `<option value="${sku}">${sku}</option>`).join('');
-            
             selects.forEach(select => {
                 const currentValue = select.value;
                 select.innerHTML = '<option value="">Pilih Bahan Baku</option>' + options;
                 if (currentSkuList.includes(currentValue)) select.value = currentValue;
             });
         }
-        // -----------------------------------
 
-        // --- AUTO FILL STOCK AWAL ---
+        // --- AUTO FILL STOCK AWAL (POST) ---
         async function fetchMasterDataIfNeeded() {
             if (masterDataCache.length > 0) return true;
             if (!CONFIG.scriptUrl) return false;
             try {
-                const response = await fetch(CONFIG.scriptUrl + '?action=getData');
-                const result = await response.json();
+                const result = await gasFetch({ action: 'getData' });
                 if (result.status === 'success' && result.data) {
                     masterDataCache = result.data;
                     return true;
@@ -426,9 +447,9 @@
             let stock = 0;
             for (let i = 1; i < masterDataCache.length; i++) {
                 const row = masterDataCache[i];
-                if (row[2] === skuName) {
-                    const qtySisa = parseFloat(row[8]) || 0; // Kolom Stock Sisa
-                    stock = qtySisa; // Ambil stock sisa terakhir sebagai acuan
+                if (String(row[2]).trim().toUpperCase() === skuName.toUpperCase()) {
+                    const qtySisa = parseFloat(row[8]) || 0;
+                    stock = qtySisa;
                 }
             }
             return stock;
@@ -438,7 +459,6 @@
             const skuName = selectElement.value;
             const stockAwalInput = document.querySelector(`#row-${rowId} [data-field="stockAwal"]`);
             const stockSisaInput = document.querySelector(`#row-${rowId} [data-field="stockSisa"]`);
-            
             if (!skuName || !stockAwalInput) return;
 
             stockAwalInput.classList.add('loading-input');
@@ -465,13 +485,11 @@
             const qty = parseFloat(row.querySelector('[data-field="qty"]').value) || 0;
             const status = row.querySelector('[data-field="status"]').value;
             const stockSisaInput = row.querySelector('[data-field="stockSisa"]');
-
             let sisa = stockAwal;
             if (status === 'Barang Masuk') sisa += qty;
             else if (status === 'Barang Keluar' || status === 'Expired Barang') sisa -= qty;
             stockSisaInput.value = sisa;
         }
-        // -----------------------------------
 
         function addRow() {
             entryCount++;
@@ -587,7 +605,7 @@
             
             showLoading('Mengirim ' + data.length + ' data...');
             try {
-                const payload = JSON.stringify({
+                const result = await gasFetch({
                     action: 'insert',
                     rows: data.map(d => ({
                         no: d.no, namaBarang: d.namaBarang, status: d.status, uom: d.uom,
@@ -600,11 +618,14 @@
                         keterangan: d.keterangan || ''
                     }))
                 });
-                await fetch(CONFIG.scriptUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload });
-                saveDataLocally(data);
-                showToast(`${data.length} data berhasil dikirim! ✓`, 'success');
-                clearAll();
-                setTimeout(() => loadStockFromSheet(), 1000); 
+                if (result.status === 'success') {
+                    saveDataLocally(data);
+                    showToast(`${data.length} data berhasil dikirim! ✓`, 'success');
+                    clearAll();
+                    setTimeout(() => loadStockFromSheet(), 1000); 
+                } else {
+                    showToast('Gagal: ' + (result.message || 'Unknown error'), 'error');
+                }
             } catch (error) {
                 console.error(error); saveDataLocally(data);
                 showToast('Gagal kirim online. Data disimpan lokal.', 'warning');
@@ -680,10 +701,15 @@
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download = `jago_inventory_${new Date().toISOString().split('T')[0]}.csv`; a.click();
             showToast('CSV berhasil diunduh!', 'success');
         }
+        function filterTable() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('#dataTableBody tr').forEach(r => { r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+        }
         
+        // --- DASHBOARD STOK (POST) ---
         async function loadStockFromSheet() {
             if (!CONFIG.scriptUrl) { 
-                document.getElementById('stockLoading').innerHTML = 'URL belum diatur.';
+                document.getElementById('stockGrid').innerHTML = '<div class="col-span-full text-center py-8 text-gray-400">URL belum diatur. Klik ⚙️ untuk setup.</div>';
                 return; 
             }
             const grid = document.getElementById('stockGrid');
@@ -692,17 +718,16 @@
             refreshIcon.classList.remove('hidden');
 
             try {
-                const response = await fetch(CONFIG.scriptUrl + '?action=getData');
-                const result = await response.json();
+                const result = await gasFetch({ action: 'getData' });
                 if (result.status === 'success' && result.data) {
                     masterDataCache = result.data;
                     renderStockDashboard(result.data);
-                    showToast('Data stok berhasil diperbarui!', 'success');
                 } else {
-                    grid.innerHTML = '<div class="col-span-full text-center py-8 text-red-400">Gagal memuat data.</div>';
+                    grid.innerHTML = '<div class="col-span-full text-center py-8 text-red-400">Gagal: ' + (result.message || 'Data kosong') + '</div>';
                 }
             } catch (error) {
-                grid.innerHTML = '<div class="col-span-full text-center py-8 text-red-400">Error koneksi.</div>';
+                console.error('Load stock error:', error);
+                grid.innerHTML = '<div class="col-span-full text-center py-8 text-red-400">Error koneksi. Pastikan URL berakhiran <code>/exec</code> dan deploy = <b>Anyone</b>.</div>';
             } finally {
                 refreshIcon.classList.add('hidden');
             }
@@ -712,15 +737,15 @@
             const grid = document.getElementById('stockGrid');
             grid.innerHTML = '';
             const stockMap = {};
-            // Gunakan currentSkuList dinamis untuk dashboard
             currentSkuList.forEach(sku => { stockMap[sku] = { qty: 0, uom: '-' }; });
 
             for (let i = 1; i < data.length; i++) {
                 const row = data[i];
-                const skuName = row[2]; const status = row[3]; const uom = row[4];
-                const qtySisa = parseFloat(row[8]) || 0; // Kolom Stock Sisa
+                const skuName = String(row[2]).trim();
+                const uom = row[4];
+                const qtySisa = parseFloat(row[8]) || 0;
                 
-                if (currentSkuList.includes(skuName)) {
+                if (stockMap[skuName]) {
                     if(uom) stockMap[skuName].uom = uom;
                     stockMap[skuName].qty = qtySisa;
                 }
