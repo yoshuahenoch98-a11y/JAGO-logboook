@@ -6,7 +6,6 @@
     <title>Input Bahan Baku - Jago Coffee Inventory</title>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/index.min.css" rel="stylesheet">
-    <!-- html2pdf.js untuk export PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         * { font-family: 'Inter', sans-serif; }
@@ -45,16 +44,14 @@
         .opname-row:hover { background-color: #FEE2E2; }
         .opname-row.has-change { border-left: 3px solid #DC2626; background-color: #FEF2F2; }
 
-        /* ============================================
-           PDF TEMPLATE STYLES (Persis seperti gambar)
-           ============================================ */
+        /* === PDF TEMPLATE STYLES === */
         .pdf-container {
-            width: 297mm; /* A4 Landscape */
-            min-height: 210mm;
-            padding: 15mm;
+            width: 287mm;
+            min-height: 195mm;
+            padding: 10mm;
             background: white;
             font-family: Arial, sans-serif;
-            font-size: 11px;
+            font-size: 10px;
             color: #000;
             box-sizing: border-box;
         }
@@ -62,89 +59,54 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
             border-bottom: 2px solid #000;
-            padding-bottom: 10px;
+            padding-bottom: 8px;
         }
-        .pdf-logo {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
+        .pdf-logo { display: flex; align-items: center; gap: 10px; }
         .pdf-logo-box {
-            width: 50px;
-            height: 50px;
-            background: #DC2626;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 40px; height: 40px;
+            background: #DC2626; color: white;
+            display: flex; align-items: center; justify-content: center;
             font-family: 'Arial Black', sans-serif;
-            font-size: 28px;
-            font-weight: 900;
-            font-style: italic;
+            font-size: 24px; font-weight: 900; font-style: italic;
         }
-        .pdf-title {
-            font-size: 18px;
-            font-weight: bold;
-            text-align: center;
-            flex: 1;
-        }
-        .pdf-info-bar {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 15px;
-            font-size: 12px;
-        }
-        .pdf-info-item {
-            flex: 1;
-        }
-        .pdf-info-item strong {
-            font-weight: bold;
-        }
-        .pdf-table-wrapper {
-            display: flex;
-            gap: 10px;
-        }
-        .pdf-main-table {
-            flex: 1;
-            border-collapse: collapse;
-            width: 100%;
-        }
+        .pdf-title { font-size: 16px; font-weight: bold; text-align: center; flex: 1; }
+        .pdf-info-bar { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 11px; }
+        .pdf-info-item { flex: 1; }
+        .pdf-info-item strong { font-weight: bold; }
+        .pdf-table-wrapper { display: flex; gap: 10px; }
+        .pdf-main-table { flex: 1; border-collapse: collapse; width: 100%; }
         .pdf-main-table th, .pdf-main-table td {
             border: 1px solid #000;
-            padding: 4px 6px;
+            padding: 3px 5px;
             text-align: center;
-            font-size: 10px;
-        }
-        .pdf-main-table th {
-            background: #000;
-            color: white;
-            font-weight: bold;
-        }
-        .pdf-note-box {
-            width: 180px;
-            border: 1px solid #000;
-            padding: 8px;
-            font-size: 10px;
-        }
-        .pdf-note-box strong {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 11px;
-        }
-        .pdf-note-item {
-            margin-bottom: 6px;
-            min-height: 18px;
-            border-bottom: 1px dotted #999;
-        }
-        .pdf-footer {
-            margin-top: 15px;
             font-size: 9px;
-            color: #666;
-            text-align: center;
         }
+        .pdf-main-table th { background: #000; color: white; font-weight: bold; }
+        .pdf-note-box { width: 160px; border: 1px solid #000; padding: 6px; font-size: 9px; }
+        .pdf-note-box strong { display: block; margin-bottom: 6px; font-size: 10px; }
+        .pdf-note-item { margin-bottom: 5px; min-height: 16px; border-bottom: 1px dotted #999; }
+        .pdf-footer { margin-top: 10px; font-size: 8px; color: #666; text-align: center; }
         .pdf-row-even { background: #f9f9f9; }
+
+        /* === CSS KHUSUS PRINT 1 HALAMAN === */
+        .pdf-print-mode {
+            padding: 6mm !important;
+            font-size: 8px !important;
+            max-height: 195mm !important;
+            overflow: hidden !important;
+            page-break-inside: avoid !important;
+        }
+        .pdf-print-mode .pdf-header { margin-bottom: 6px !important; padding-bottom: 4px !important; }
+        .pdf-print-mode .pdf-title { font-size: 13px !important; }
+        .pdf-print-mode .pdf-logo-box { width: 30px !important; height: 30px !important; font-size: 18px !important; }
+        .pdf-print-mode .pdf-info-bar { margin-bottom: 6px !important; font-size: 9px !important; }
+        .pdf-print-mode .pdf-main-table th,
+        .pdf-print-mode .pdf-main-table td { padding: 1px 3px !important; font-size: 8px !important; line-height: 1.1 !important; }
+        .pdf-print-mode .pdf-note-box { padding: 4px !important; font-size: 8px !important; width: 140px !important; }
+        .pdf-print-mode .pdf-note-item { margin-bottom: 3px !important; min-height: 12px !important; }
+        .pdf-print-mode .pdf-footer { margin-top: 4px !important; font-size: 7px !important; }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen">
@@ -278,7 +240,7 @@
                         <div class="flex items-start space-x-2"><span class="text-green-500 mt-0.5">●</span><span class="text-gray-600"><b>Barang Masuk</b> untuk stok bertambah.</span></div>
                         <div class="flex items-start space-x-2"><span class="text-red-500 mt-0.5">●</span><span class="text-gray-600"><b>Barang Keluar</b> untuk stok berkurang.</span></div>
                         <div class="mt-4 p-3 red-bg-light rounded-xl">
-                            <p class="text-xs text-red-700">📄 <strong>Export PDF:</strong> Klik ikon PDF di kartu SKU untuk download laporan!</p>
+                            <p class="text-xs text-red-700">📄 <strong>Export PDF:</strong> Hover kartu SKU → klik ikon PDF untuk download laporan 1 halaman!</p>
                         </div>
                     </div>
                 </div>
@@ -401,7 +363,7 @@
         </div>
     </div>
 
-    <!-- MODAL PREVIEW PDF (FITUR BARU) -->
+    <!-- MODAL PREVIEW PDF -->
     <div id="pdfModal" class="hidden fixed inset-0 z-50 flex items-center justify-center modal-backdrop">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl mx-4 modal-content overflow-hidden flex flex-col" style="max-height: 95vh;">
             <div class="gradient-bg text-white px-6 py-4 flex justify-between items-center">
@@ -422,8 +384,6 @@
                     </button>
                 </div>
             </div>
-            
-            <!-- Filter Periode -->
             <div class="px-6 py-3 bg-gray-50 border-b border-gray-200 flex items-center space-x-3 flex-wrap">
                 <span class="text-sm font-medium text-gray-700">Periode:</span>
                 <input type="month" id="pdfPeriode" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm" onchange="regeneratePdfPreview()">
@@ -437,12 +397,8 @@
                 <label class="text-sm text-gray-600">Lokasi:</label>
                 <input type="text" id="pdfLokasi" placeholder="Gudang" class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm w-32" onchange="regeneratePdfPreview()">
             </div>
-
-            <!-- Preview Area (ini yang akan di-export jadi PDF) -->
             <div class="flex-1 overflow-auto bg-gray-200 p-6 flex justify-center">
-                <div id="pdfPreviewContent" class="pdf-container shadow-lg">
-                    <!-- Content di-generate oleh JS -->
-                </div>
+                <div id="pdfPreviewContent" class="pdf-container shadow-lg"></div>
             </div>
         </div>
     </div>
@@ -471,6 +427,7 @@
         let currentSkuList = [...DEFAULT_SKUS]; 
         let currentPdfSku = null;
 
+        // Universal POST fetch untuk GAS (bypass CORS)
         async function gasFetch(payload) {
             if (!CONFIG.scriptUrl) throw new Error('URL belum diatur');
             const response = await fetch(CONFIG.scriptUrl, {
@@ -480,6 +437,40 @@
                 redirect: 'follow'
             });
             return await response.json();
+        }
+
+        // Fungsi parse tanggal yang robust
+        function parseDate(val) {
+            if (!val) return null;
+            if (val instanceof Date && !isNaN(val.getTime())) return val;
+            const str = String(val).trim();
+            // Format ISO: 2026-12-11
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+                const d = new Date(str);
+                if (!isNaN(d.getTime())) return d;
+            }
+            // Format DD/MM/YYYY atau DD/MM/YYYY, HH.MM
+            const match = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+            if (match) {
+                const day = parseInt(match[1]);
+                const mon = parseInt(match[2]) - 1;
+                const yr = parseInt(match[3]);
+                const d = new Date(yr, mon, day);
+                if (!isNaN(d.getTime())) return d;
+            }
+            const fallback = new Date(str);
+            if (!isNaN(fallback.getTime())) return fallback;
+            return null;
+        }
+
+        function getMonthName(m) {
+            const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+            return months[m - 1] || '';
+        }
+        function formatDateIndo(date) {
+            if (!date || isNaN(date.getTime())) return '';
+            const d = date.getDate(); const m = date.getMonth() + 1; const y = date.getFullYear();
+            return (d < 10 ? '0'+d : d) + '/' + (m < 10 ? '0'+m : m) + '/' + y;
         }
 
         document.addEventListener('DOMContentLoaded', function() {
@@ -864,14 +855,13 @@
                 const card = document.createElement('div');
                 card.className = `${colorClass} border rounded-xl p-4 flex flex-col justify-between h-28 transition hover:shadow-md cursor-pointer relative group`;
                 card.onclick = (e) => {
-                    // Kalau klik tombol PDF, jangan buka opname
                     if (e.target.closest('.pdf-btn')) return;
                     openOpnameModal(sku);
                 };
                 card.innerHTML = `
                     <div class="flex items-start justify-between">
                         <div class="text-xs font-bold text-gray-500 uppercase truncate flex-1" title="${sku}">${sku}</div>
-                        <button class="pdf-btn opacity-0 group-hover:opacity-100 transition bg-white hover:bg-red-50 text-red-600 p-1 rounded shadow" onclick="openPdfModal('${sku}')" title="Export PDF">
+                        <button class="pdf-btn opacity-0 group-hover:opacity-100 transition bg-white hover:bg-red-50 text-red-600 p-1 rounded shadow" onclick="event.stopPropagation(); openPdfModal('${sku}')" title="Export PDF">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                         </button>
                     </div>
@@ -963,10 +953,7 @@
             hideLoading();
         }
 
-        // ==========================================
-        // FITUR BARU: EXPORT PDF PER SKU
-        // ==========================================
-        
+        // === EXPORT PDF ===
         function openPdfModal(skuName) {
             if (!CONFIG.scriptUrl) { showToast('URL belum diatur!', 'error'); return; }
             currentPdfSku = skuName;
@@ -976,230 +963,153 @@
         }
         function closePdfModal() { document.getElementById('pdfModal').classList.add('hidden'); currentPdfSku = null; }
         
-       function regeneratePdfPreview() {
-    if (!currentPdfSku) return;
-    const periode = document.getElementById('pdfPeriode').value;
-    const produsen = document.getElementById('pdfProdusen').value || '-';
-    const kemasan = document.getElementById('pdfKemasan').value || '-';
-    const lokasi = document.getElementById('pdfLokasi').value || 'Gudang';
-    
-    if (!periode) { 
-        document.getElementById('pdfPreviewContent').innerHTML = '<p class="text-center text-gray-400 py-8">Pilih periode dulu</p>'; 
-        return; 
-    }
-    
-    const [year, month] = periode.split('-').map(Number);
-    const startDate = new Date(year, month - 1, 1);
-    const endDate = new Date(year, month, 0);
-    
-    // === FUNGSI PARSE TANGGAL YANG ROBUST ===
-    function parseDate(val) {
-        if (!val) return null;
-        // Kalau udah Date object
-        if (val instanceof Date && !isNaN(val.getTime())) return val;
-        
-        const str = String(val).trim();
-        
-        // Coba format ISO: 2026-12-11
-        if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
-            const d = new Date(str);
-            if (!isNaN(d.getTime())) return d;
-        }
-        
-        // Coba format DD/MM/YYYY atau DD/MM/YYYY, HH.MM
-        const match = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-        if (match) {
-            const day = parseInt(match[1]);
-            const mon = parseInt(match[2]) - 1;
-            const yr = parseInt(match[3]);
-            const d = new Date(yr, mon, day);
-            if (!isNaN(d.getTime())) return d;
-        }
-        
-        // Fallback: coba new Date() biasa
-        const fallback = new Date(str);
-        if (!isNaN(fallback.getTime())) return fallback;
-        
-        return null;
-    }
-    // =========================================
-    
-    const transactions = [];
-    let stockAwal = 0;
-    let lastStockSisaBeforePeriod = 0;
-    let foundAnyBeforePeriod = false;
-    
-    console.log(`[PDF] Mencari data untuk: ${currentPdfSku}`);
-    console.log(`[PDF] Periode: ${startDate.toISOString()} s/d ${endDate.toISOString()}`);
-    
-    for (let i = 1; i < masterDataCache.length; i++) {
-        const row = masterDataCache[i];
-        const skuName = String(row[2] || '').trim().toUpperCase();
-        if (skuName !== currentPdfSku.toUpperCase()) continue;
-        
-        // === PERBAIKAN: Coba parse dari beberapa kolom ===
-        // Prioritas: Tgl Masuk (row[10]) > Timestamp (row[0])
-        let date = null;
-        
-        // Coba dari Tgl Masuk (kolom K, format ISO: 2026-12-11)
-        if (row[10]) {
-            date = parseDate(row[10]);
-        }
-        // Fallback ke Timestamp
-        if (!date && row[0]) {
-            date = parseDate(row[0]);
-        }
-        
-        if (!date) {
-            console.warn(`[PDF] Baris ${i}: Gagal parse tanggal`, row[0], row[10]);
-            continue;
-        }
-        
-        const status = String(row[3] || '').trim();
-        const uom = row[4] || '-';
-        const qtyMasuk = parseFloat(row[5]) || 0;
-        const qtyKeluar = parseFloat(row[6]) || 0;
-        const stockSisaRow = parseFloat(row[8]) || 0;
-        const pic = row[9] || '';
-        const tglMasuk = row[10] || '';
-        const tglKeluar = row[11] || '';
-        const expired = row[12] || '';
-        
-        if (date < startDate) {
-            // Hitung stock awal
-            if (status === 'Stok Awal Manual') {
-                // Ini baseline baru, reset stockAwal
-                stockAwal = stockSisaRow;
-                lastStockSisaBeforePeriod = stockSisaRow;
-                foundAnyBeforePeriod = true;
-            } else if (status === 'Barang Masuk') {
-                stockAwal += qtyMasuk;
-                lastStockSisaBeforePeriod = stockSisaRow;
-                foundAnyBeforePeriod = true;
-            } else if (status === 'Barang Keluar' || status === 'Expired Barang') {
-                stockAwal -= qtyKeluar;
-                lastStockSisaBeforePeriod = stockSisaRow;
-                foundAnyBeforePeriod = true;
+        function regeneratePdfPreview() {
+            if (!currentPdfSku) return;
+            const periode = document.getElementById('pdfPeriode').value;
+            const produsen = document.getElementById('pdfProdusen').value || '-';
+            const kemasan = document.getElementById('pdfKemasan').value || '-';
+            const lokasi = document.getElementById('pdfLokasi').value || 'Gudang';
+            
+            if (!periode) { 
+                document.getElementById('pdfPreviewContent').innerHTML = '<p class="text-center text-gray-400 py-8">Pilih periode dulu</p>'; 
+                return; 
             }
-        } else if (date >= startDate && date <= endDate) {
-            transactions.push({
-                date, status, uom, qtyMasuk, qtyKeluar, 
-                pic, tglMasuk, tglKeluar, expired, stockSisaRow
+            
+            const [year, month] = periode.split('-').map(Number);
+            const startDate = new Date(year, month - 1, 1);
+            const endDate = new Date(year, month, 0);
+            
+            const transactions = [];
+            let stockAwal = 0;
+            let lastStockSisaBeforePeriod = null;
+            
+            for (let i = 1; i < masterDataCache.length; i++) {
+                const row = masterDataCache[i];
+                const skuName = String(row[2] || '').trim().toUpperCase();
+                if (skuName !== currentPdfSku.toUpperCase()) continue;
+                
+                let date = null;
+                if (row[10]) date = parseDate(row[10]);
+                if (!date && row[0]) date = parseDate(row[0]);
+                if (!date) continue;
+                
+                const status = String(row[3] || '').trim();
+                const uom = row[4] || '-';
+                const qtyMasuk = parseFloat(row[5]) || 0;
+                const qtyKeluar = parseFloat(row[6]) || 0;
+                const stockSisaRow = parseFloat(row[8]) || 0;
+                const pic = row[9] || '';
+                const tglMasuk = row[10] || '';
+                const tglKeluar = row[11] || '';
+                const expired = row[12] || '';
+                
+                if (date < startDate) {
+                    if (status === 'Stok Awal Manual') {
+                        stockAwal = stockSisaRow;
+                        lastStockSisaBeforePeriod = stockSisaRow;
+                    } else if (status === 'Barang Masuk') {
+                        stockAwal += qtyMasuk;
+                        lastStockSisaBeforePeriod = stockSisaRow;
+                    } else if (status === 'Barang Keluar' || status === 'Expired Barang') {
+                        stockAwal -= qtyKeluar;
+                        lastStockSisaBeforePeriod = stockSisaRow;
+                    }
+                } else if (date >= startDate && date <= endDate) {
+                    transactions.push({ date, status, uom, qtyMasuk, qtyKeluar, pic, tglMasuk, tglKeluar, expired });
+                }
+            }
+            
+            if (lastStockSisaBeforePeriod !== null) stockAwal = lastStockSisaBeforePeriod;
+            
+            transactions.sort((a, b) => a.date - b.date);
+            const periodeLabel = getMonthName(month) + ' ' + year;
+            
+            let tableRows = '';
+            let runningStock = stockAwal;
+            
+            transactions.forEach((t, idx) => {
+                const tglMasuk = t.tglMasuk ? formatDateIndo(parseDate(t.tglMasuk)) : (t.status.includes('Masuk') ? formatDateIndo(t.date) : '');
+                const tglKeluar = t.tglKeluar ? formatDateIndo(parseDate(t.tglKeluar)) : ((t.status.includes('Keluar') || t.status.includes('Expired')) ? formatDateIndo(t.date) : '');
+                const jumlah = t.status.includes('Masuk') ? t.qtyMasuk : (t.qtyKeluar || 0);
+                
+                if (t.status.includes('Masuk')) runningStock += t.qtyMasuk;
+                else runningStock -= (t.qtyKeluar || 0);
+                
+                let exp1 = '', exp2 = '';
+                if (t.expired) {
+                    const expStr = String(t.expired).trim();
+                    const expDates = expStr.split(',').map(s => s.trim()).filter(s => s);
+                    if (expDates[0]) exp1 = formatDateIndo(parseDate(expDates[0]));
+                    if (expDates[1]) exp2 = formatDateIndo(parseDate(expDates[1]));
+                }
+                
+                const bgClass = idx % 2 === 1 ? 'pdf-row-even' : '';
+                tableRows += `<tr class="${bgClass}">
+                    <td>${idx + 1}</td>
+                    <td>${idx === 0 ? stockAwal.toLocaleString('id-ID') : ''}</td>
+                    <td>${tglMasuk}</td>
+                    <td>${tglKeluar}</td>
+                    <td>${jumlah.toLocaleString('id-ID')}</td>
+                    <td>${runningStock.toLocaleString('id-ID')}</td>
+                    <td>${exp1}</td>
+                    <td>${exp2}</td>
+                    <td>${t.pic || ''}</td>
+                </tr>`;
             });
-        }
-    }
-    
-    // Kalau gak ada data sebelum periode, pakai 0
-    if (!foundAnyBeforePeriod) stockAwal = 0;
-    
-    // Kalau ada transaksi di periode, stock awal = stock sisa terakhir sebelum periode
-    // (lebih akurat daripada hitung manual)
-    if (transactions.length > 0 && lastStockSisaBeforePeriod > 0) {
-        stockAwal = lastStockSisaBeforePeriod;
-    }
-    
-    console.log(`[PDF] Stock awal: ${stockAwal}`);
-    console.log(`[PDF] Jumlah transaksi di periode: ${transactions.length}`);
-    
-    transactions.sort((a, b) => a.date - b.date);
-    
-    const periodeLabel = getMonthName(month) + ' ' + year;
-    
-    let tableRows = '';
-    let runningStock = stockAwal;
-    
-    transactions.forEach((t, idx) => {
-        const tglMasuk = t.tglMasuk ? formatDateIndo(parseDate(t.tglMasuk)) : 
-                        (t.status.includes('Masuk') ? formatDateIndo(t.date) : '');
-        const tglKeluar = t.tglKeluar ? formatDateIndo(parseDate(t.tglKeluar)) : 
-                         ((t.status.includes('Keluar') || t.status.includes('Expired')) ? formatDateIndo(t.date) : '');
-        const jumlah = t.status.includes('Masuk') ? t.qtyMasuk : (t.qtyKeluar || 0);
-        
-        if (t.status.includes('Masuk')) runningStock += t.qtyMasuk;
-        else runningStock -= (t.qtyKeluar || 0);
-        
-        // Parse expired dates
-        let exp1 = '', exp2 = '';
-        if (t.expired) {
-            const expStr = String(t.expired).trim();
-            const expDates = expStr.split(',').map(s => s.trim()).filter(s => s);
-            if (expDates[0]) exp1 = formatDateIndo(parseDate(expDates[0]));
-            if (expDates[1]) exp2 = formatDateIndo(parseDate(expDates[1]));
-        }
-        
-        const bgClass = idx % 2 === 1 ? 'pdf-row-even' : '';
-        tableRows += `
-            <tr class="${bgClass}">
-                <td>${idx + 1}</td>
-                <td>${idx === 0 ? stockAwal.toLocaleString('id-ID') : ''}</td>
-                <td>${tglMasuk}</td>
-                <td>${tglKeluar}</td>
-                <td>${jumlah.toLocaleString('id-ID')}</td>
-                <td>${runningStock.toLocaleString('id-ID')}</td>
-                <td>${exp1}</td>
-                <td>${exp2}</td>
-                <td>${t.pic || ''}</td>
-            </tr>`;
-    });
-    
-    // Tambah baris kosong
-    const emptyRows = Math.max(0, 30 - transactions.length);
-    for (let i = 0; i < emptyRows; i++) {
-        const idx = transactions.length + i;
-        tableRows += `<tr class="${idx % 2 === 1 ? 'pdf-row-even' : ''}"><td>${idx + 1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
-    }
-    
-    const html = `
-        <div class="pdf-container">
-            <div class="pdf-header">
-                <div class="pdf-logo">
-                    <div class="pdf-logo-box">J</div>
+            
+            const emptyRows = Math.max(0, 20 - transactions.length);
+            for (let i = 0; i < emptyRows; i++) {
+                const idx = transactions.length + i;
+                tableRows += `<tr class="${idx % 2 === 1 ? 'pdf-row-even' : ''}"><td>${idx + 1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+            }
+            
+            const html = `
+                <div class="pdf-container">
+                    <div class="pdf-header">
+                        <div class="pdf-logo"><div class="pdf-logo-box">J</div></div>
+                        <div class="pdf-title">CATATAN PENYIMPANAN BAHAN BAKU</div>
+                        <div style="width: 40px;"></div>
+                    </div>
+                    <div class="pdf-info-bar">
+                        <div class="pdf-info-item"><strong>Nama Bahan:</strong> ${currentPdfSku}</div>
+                        <div class="pdf-info-item"><strong>Periode:</strong> ${periodeLabel}</div>
+                        <div class="pdf-info-item"><strong>Produsen:</strong> ${produsen}</div>
+                    </div>
+                    <div class="pdf-table-wrapper">
+                        <table class="pdf-main-table">
+                            <thead>
+                                <tr>
+                                    <th rowspan="2" style="width: 30px;">NO</th>
+                                    <th rowspan="2" style="width: 70px;">STOCK AWAL</th>
+                                    <th colspan="2">TANGGAL</th>
+                                    <th rowspan="2" style="width: 60px;">JUMLAH</th>
+                                    <th rowspan="2" style="width: 60px;">SISA</th>
+                                    <th colspan="2">EXP DATE</th>
+                                    <th rowspan="2" style="width: 70px;">PIC</th>
+                                </tr>
+                                <tr>
+                                    <th style="width: 80px;">MASUK</th>
+                                    <th style="width: 80px;">KELUAR</th>
+                                    <th style="width: 70px;">1</th>
+                                    <th style="width: 70px;">2</th>
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                        <div class="pdf-note-box">
+                            <strong>Note:</strong>
+                            <div class="pdf-note-item"><b>Jenis kemasan:</b> ${kemasan}</div>
+                            <div class="pdf-note-item"><b>Unit ukuran:</b> ${getCurrentUom(currentPdfSku)}</div>
+                            <div class="pdf-note-item"><b>Kondisi stock:</b> ${runningStock > 0 ? 'Baik' : 'Habis'}</div>
+                            <div class="pdf-note-item"><b>Lokasi:</b> ${lokasi}</div>
+                        </div>
+                    </div>
+                    <div class="pdf-footer">© 2026 Jago Coffee. All Rights Reserved. Generated: ${new Date().toLocaleString('id-ID')}</div>
                 </div>
-                <div class="pdf-title">CATATAN PENYIMPANAN BAHAN BAKU</div>
-                <div style="width: 50px;"></div>
-            </div>
-            <div class="pdf-info-bar">
-                <div class="pdf-info-item"><strong>Nama Bahan:</strong> ${currentPdfSku}</div>
-                <div class="pdf-info-item"><strong>Periode:</strong> ${periodeLabel}</div>
-                <div class="pdf-info-item"><strong>Produsen:</strong> ${produsen}</div>
-            </div>
-            <div class="pdf-table-wrapper">
-                <table class="pdf-main-table">
-                    <thead>
-                        <tr>
-                            <th rowspan="2" style="width: 30px;">NO</th>
-                            <th rowspan="2" style="width: 70px;">STOCK AWAL</th>
-                            <th colspan="2">TANGGAL</th>
-                            <th rowspan="2" style="width: 60px;">JUMLAH</th>
-                            <th rowspan="2" style="width: 60px;">SISA</th>
-                            <th colspan="2">EXP DATE</th>
-                            <th rowspan="2" style="width: 70px;">PIC</th>
-                        </tr>
-                        <tr>
-                            <th style="width: 80px;">MASUK</th>
-                            <th style="width: 80px;">KELUAR</th>
-                            <th style="width: 70px;">1</th>
-                            <th style="width: 70px;">2</th>
-                        </tr>
-                    </thead>
-                    <tbody>${tableRows}</tbody>
-                </table>
-                <div class="pdf-note-box">
-                    <strong>Note:</strong>
-                    <div class="pdf-note-item"><b>Jenis kemasan:</b> ${kemasan}</div>
-                    <div class="pdf-note-item"><b>Unit ukuran:</b> ${getCurrentUom(currentPdfSku)}</div>
-                    <div class="pdf-note-item"><b>Kondisi stock:</b> ${runningStock > 0 ? 'Baik' : 'Habis'}</div>
-                    <div class="pdf-note-item"><b>Lokasi:</b> ${lokasi}</div>
-                </div>
-            </div>
-            <div class="pdf-footer">
-                © 2026 Jago Coffee. All Rights Reserved. Generated: ${new Date().toLocaleString('id-ID')}
-            </div>
-        </div>
-    `;
-    
-    document.getElementById('pdfPreviewContent').innerHTML = html;
-}
+            `;
+            
+            document.getElementById('pdfPreviewContent').innerHTML = html;
+        }
         
         async function downloadPDF() {
             if (!currentPdfSku) return;
@@ -1207,13 +1117,15 @@
             const element = document.getElementById('pdfPreviewContent');
             
             showLoading('Generating PDF...');
+            element.classList.add('pdf-print-mode');
             
             const opt = {
-                margin: 0,
+                margin: [3, 3, 3, 3],
                 filename: `Laporan_${currentPdfSku.replace(/\s/g,'_')}_${periode}.pdf`,
                 image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true, letterRendering: true },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                html2canvas: { scale: 2, useCORS: true, letterRendering: true, scrollY: 0 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape', compress: true },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
             
             try {
@@ -1222,20 +1134,11 @@
             } catch (error) {
                 console.error(error);
                 showToast('Gagal generate PDF.', 'error');
+            } finally {
+                element.classList.remove('pdf-print-mode');
+                hideLoading();
             }
-            hideLoading();
         }
-        
-        function getMonthName(m) {
-            const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-            return months[m - 1] || '';
-        }
-        function formatDateIndo(date) {
-            if (!date || isNaN(date.getTime())) return '';
-            const d = date.getDate(); const m = date.getMonth() + 1; const y = date.getFullYear();
-            return (d < 10 ? '0'+d : d) + '/' + (m < 10 ? '0'+m : m) + '/' + y;
-        }
-        // ==========================================
 
         function showToast(msg, type='info') {
             const c = document.getElementById('toastContainer');
