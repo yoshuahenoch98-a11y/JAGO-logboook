@@ -976,157 +976,230 @@
         }
         function closePdfModal() { document.getElementById('pdfModal').classList.add('hidden'); currentPdfSku = null; }
         
-        function regeneratePdfPreview() {
-            if (!currentPdfSku) return;
-            const periode = document.getElementById('pdfPeriode').value; // format: YYYY-MM
-            const produsen = document.getElementById('pdfProdusen').value || '-';
-            const kemasan = document.getElementById('pdfKemasan').value || '-';
-            const lokasi = document.getElementById('pdfLokasi').value || 'Gudang';
-            
-            if (!periode) { document.getElementById('pdfPreviewContent').innerHTML = '<p class="text-center text-gray-400 py-8">Pilih periode dulu</p>'; return; }
-            
-            // Parse periode
-            const [year, month] = periode.split('-').map(Number);
-            const startDate = new Date(year, month - 1, 1);
-            const endDate = new Date(year, month, 0); // Hari terakhir bulan
-            
-            // Ambil data dari masterDataCache
-            const transactions = [];
-            let stockAwal = 0;
-            let runningStock = 0;
-            
-            for (let i = 1; i < masterDataCache.length; i++) {
-                const row = masterDataCache[i];
-                const skuName = String(row[2] || '').trim().toUpperCase();
-                if (skuName !== currentPdfSku.toUpperCase()) continue;
-                
-                const timestamp = row[0];
-                const date = new Date(timestamp);
-                const status = String(row[3] || '').trim();
-                const uom = row[4] || '-';
-                const qtyMasuk = parseFloat(row[5]) || 0;
-                const qtyKeluar = parseFloat(row[6]) || 0;
-                const stockSisaRow = parseFloat(row[8]) || 0;
-                const pic = row[9] || '';
-                const tglMasuk = row[10] || '';
-                const tglKeluar = row[11] || '';
-                const expired = row[12] || '';
-                
-                if (date < startDate) {
-                    // Hitung stock awal (sebelum periode)
-                    if (status === 'Barang Masuk') stockAwal += qtyMasuk;
-                    else if (status === 'Barang Keluar' || status === 'Expired Barang' || status === 'Stok Awal Manual') {
-                        if (status === 'Stok Awal Manual') stockAwal = stockSisaRow; // Reset baseline
-                        else stockAwal -= qtyKeluar;
-                    }
-                } else if (date >= startDate && date <= endDate) {
-                    transactions.push({
-                        date, status, uom, qtyMasuk, qtyKeluar, pic, tglMasuk, tglKeluar, expired
-                    });
-                }
-            }
-            
-            runningStock = stockAwal;
-            transactions.sort((a, b) => a.date - b.date);
-            
-            // Generate HTML PDF (persis seperti template)
-            const periodeLabel = getMonthName(month) + ' ' + year;
-            
-            let tableRows = '';
-            transactions.forEach((t, idx) => {
-                const tglMasuk = t.tglMasuk ? formatDateIndo(new Date(t.tglMasuk)) : (t.status.includes('Masuk') ? formatDateIndo(t.date) : '');
-                const tglKeluar = t.tglKeluar ? formatDateIndo(new Date(t.tglKeluar)) : (t.status.includes('Keluar') || t.status.includes('Expired') ? formatDateIndo(t.date) : '');
-                const jumlah = t.status.includes('Masuk') ? t.qtyMasuk : (t.qtyKeluar || 0);
-                
-                if (t.status.includes('Masuk')) runningStock += t.qtyMasuk;
-                else runningStock -= (t.qtyKeluar || 0);
-                
-                const expDates = t.expired ? t.expired.split(',') : [];
-                const exp1 = expDates[0] ? formatDateIndo(new Date(expDates[0].trim())) : '';
-                const exp2 = expDates[1] ? formatDateIndo(new Date(expDates[1].trim())) : '';
-                
-                const bgClass = idx % 2 === 1 ? 'pdf-row-even' : '';
-                tableRows += `
-                    <tr class="${bgClass}">
-                        <td>${idx + 1}</td>
-                        <td>${idx === 0 ? stockAwal.toLocaleString('id-ID') : ''}</td>
-                        <td>${tglMasuk}</td>
-                        <td>${tglKeluar}</td>
-                        <td>${jumlah.toLocaleString('id-ID')}</td>
-                        <td>${runningStock.toLocaleString('id-ID')}</td>
-                        <td>${exp1}</td>
-                        <td>${exp2}</td>
-                        <td>${t.pic || ''}</td>
-                    </tr>`;
-            });
-            
-            // Tambah baris kosong biar tabel penuh (seperti template)
-            const emptyRows = Math.max(0, 30 - transactions.length);
-            for (let i = 0; i < emptyRows; i++) {
-                const idx = transactions.length + i;
-                tableRows += `<tr class="${idx % 2 === 1 ? 'pdf-row-even' : ''}"><td>${idx + 1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
-            }
-            
-            const html = `
-                <div class="pdf-container">
-                    <!-- Header -->
-                    <div class="pdf-header">
-                        <div class="pdf-logo">
-                            <div class="pdf-logo-box">J</div>
-                        </div>
-                        <div class="pdf-title">CATATAN PENYIMPANAN BAHAN BAKU</div>
-                        <div style="width: 50px;"></div>
-                    </div>
-                    
-                    <!-- Info Bar -->
-                    <div class="pdf-info-bar">
-                        <div class="pdf-info-item"><strong>Nama Bahan:</strong> ${currentPdfSku}</div>
-                        <div class="pdf-info-item"><strong>Periode:</strong> ${periodeLabel}</div>
-                        <div class="pdf-info-item"><strong>Produsen:</strong> ${produsen}</div>
-                    </div>
-                    
-                    <!-- Main Content -->
-                    <div class="pdf-table-wrapper">
-                        <table class="pdf-main-table">
-                            <thead>
-                                <tr>
-                                    <th rowspan="2" style="width: 30px;">NO</th>
-                                    <th rowspan="2" style="width: 70px;">STOCK AWAL</th>
-                                    <th colspan="2">TANGGAL</th>
-                                    <th rowspan="2" style="width: 60px;">JUMLAH</th>
-                                    <th rowspan="2" style="width: 60px;">SISA</th>
-                                    <th colspan="2">EXP DATE</th>
-                                    <th rowspan="2" style="width: 70px;">PIC</th>
-                                </tr>
-                                <tr>
-                                    <th style="width: 80px;">MASUK</th>
-                                    <th style="width: 80px;">KELUAR</th>
-                                    <th style="width: 70px;">1</th>
-                                    <th style="width: 70px;">2</th>
-                                </tr>
-                            </thead>
-                            <tbody>${tableRows}</tbody>
-                        </table>
-                        
-                        <!-- Note Box -->
-                        <div class="pdf-note-box">
-                            <strong>Note:</strong>
-                            <div class="pdf-note-item"><b>Jenis kemasan:</b> ${kemasan}</div>
-                            <div class="pdf-note-item"><b>Unit ukuran:</b> ${getCurrentUom(currentPdfSku)}</div>
-                            <div class="pdf-note-item"><b>Kondisi stock:</b> ${runningStock > 0 ? 'Baik' : 'Habis'}</div>
-                            <div class="pdf-note-item"><b>Lokasi:</b> ${lokasi}</div>
-                        </div>
-                    </div>
-                    
-                    <!-- Footer -->
-                    <div class="pdf-footer">
-                        © 2026 Jago Coffee. All Rights Reserved. Generated: ${new Date().toLocaleString('id-ID')}
-                    </div>
-                </div>
-            `;
-            
-            document.getElementById('pdfPreviewContent').innerHTML = html;
+       function regeneratePdfPreview() {
+    if (!currentPdfSku) return;
+    const periode = document.getElementById('pdfPeriode').value;
+    const produsen = document.getElementById('pdfProdusen').value || '-';
+    const kemasan = document.getElementById('pdfKemasan').value || '-';
+    const lokasi = document.getElementById('pdfLokasi').value || 'Gudang';
+    
+    if (!periode) { 
+        document.getElementById('pdfPreviewContent').innerHTML = '<p class="text-center text-gray-400 py-8">Pilih periode dulu</p>'; 
+        return; 
+    }
+    
+    const [year, month] = periode.split('-').map(Number);
+    const startDate = new Date(year, month - 1, 1);
+    const endDate = new Date(year, month, 0);
+    
+    // === FUNGSI PARSE TANGGAL YANG ROBUST ===
+    function parseDate(val) {
+        if (!val) return null;
+        // Kalau udah Date object
+        if (val instanceof Date && !isNaN(val.getTime())) return val;
+        
+        const str = String(val).trim();
+        
+        // Coba format ISO: 2026-12-11
+        if (/^\d{4}-\d{2}-\d{2}/.test(str)) {
+            const d = new Date(str);
+            if (!isNaN(d.getTime())) return d;
         }
+        
+        // Coba format DD/MM/YYYY atau DD/MM/YYYY, HH.MM
+        const match = str.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (match) {
+            const day = parseInt(match[1]);
+            const mon = parseInt(match[2]) - 1;
+            const yr = parseInt(match[3]);
+            const d = new Date(yr, mon, day);
+            if (!isNaN(d.getTime())) return d;
+        }
+        
+        // Fallback: coba new Date() biasa
+        const fallback = new Date(str);
+        if (!isNaN(fallback.getTime())) return fallback;
+        
+        return null;
+    }
+    // =========================================
+    
+    const transactions = [];
+    let stockAwal = 0;
+    let lastStockSisaBeforePeriod = 0;
+    let foundAnyBeforePeriod = false;
+    
+    console.log(`[PDF] Mencari data untuk: ${currentPdfSku}`);
+    console.log(`[PDF] Periode: ${startDate.toISOString()} s/d ${endDate.toISOString()}`);
+    
+    for (let i = 1; i < masterDataCache.length; i++) {
+        const row = masterDataCache[i];
+        const skuName = String(row[2] || '').trim().toUpperCase();
+        if (skuName !== currentPdfSku.toUpperCase()) continue;
+        
+        // === PERBAIKAN: Coba parse dari beberapa kolom ===
+        // Prioritas: Tgl Masuk (row[10]) > Timestamp (row[0])
+        let date = null;
+        
+        // Coba dari Tgl Masuk (kolom K, format ISO: 2026-12-11)
+        if (row[10]) {
+            date = parseDate(row[10]);
+        }
+        // Fallback ke Timestamp
+        if (!date && row[0]) {
+            date = parseDate(row[0]);
+        }
+        
+        if (!date) {
+            console.warn(`[PDF] Baris ${i}: Gagal parse tanggal`, row[0], row[10]);
+            continue;
+        }
+        
+        const status = String(row[3] || '').trim();
+        const uom = row[4] || '-';
+        const qtyMasuk = parseFloat(row[5]) || 0;
+        const qtyKeluar = parseFloat(row[6]) || 0;
+        const stockSisaRow = parseFloat(row[8]) || 0;
+        const pic = row[9] || '';
+        const tglMasuk = row[10] || '';
+        const tglKeluar = row[11] || '';
+        const expired = row[12] || '';
+        
+        if (date < startDate) {
+            // Hitung stock awal
+            if (status === 'Stok Awal Manual') {
+                // Ini baseline baru, reset stockAwal
+                stockAwal = stockSisaRow;
+                lastStockSisaBeforePeriod = stockSisaRow;
+                foundAnyBeforePeriod = true;
+            } else if (status === 'Barang Masuk') {
+                stockAwal += qtyMasuk;
+                lastStockSisaBeforePeriod = stockSisaRow;
+                foundAnyBeforePeriod = true;
+            } else if (status === 'Barang Keluar' || status === 'Expired Barang') {
+                stockAwal -= qtyKeluar;
+                lastStockSisaBeforePeriod = stockSisaRow;
+                foundAnyBeforePeriod = true;
+            }
+        } else if (date >= startDate && date <= endDate) {
+            transactions.push({
+                date, status, uom, qtyMasuk, qtyKeluar, 
+                pic, tglMasuk, tglKeluar, expired, stockSisaRow
+            });
+        }
+    }
+    
+    // Kalau gak ada data sebelum periode, pakai 0
+    if (!foundAnyBeforePeriod) stockAwal = 0;
+    
+    // Kalau ada transaksi di periode, stock awal = stock sisa terakhir sebelum periode
+    // (lebih akurat daripada hitung manual)
+    if (transactions.length > 0 && lastStockSisaBeforePeriod > 0) {
+        stockAwal = lastStockSisaBeforePeriod;
+    }
+    
+    console.log(`[PDF] Stock awal: ${stockAwal}`);
+    console.log(`[PDF] Jumlah transaksi di periode: ${transactions.length}`);
+    
+    transactions.sort((a, b) => a.date - b.date);
+    
+    const periodeLabel = getMonthName(month) + ' ' + year;
+    
+    let tableRows = '';
+    let runningStock = stockAwal;
+    
+    transactions.forEach((t, idx) => {
+        const tglMasuk = t.tglMasuk ? formatDateIndo(parseDate(t.tglMasuk)) : 
+                        (t.status.includes('Masuk') ? formatDateIndo(t.date) : '');
+        const tglKeluar = t.tglKeluar ? formatDateIndo(parseDate(t.tglKeluar)) : 
+                         ((t.status.includes('Keluar') || t.status.includes('Expired')) ? formatDateIndo(t.date) : '');
+        const jumlah = t.status.includes('Masuk') ? t.qtyMasuk : (t.qtyKeluar || 0);
+        
+        if (t.status.includes('Masuk')) runningStock += t.qtyMasuk;
+        else runningStock -= (t.qtyKeluar || 0);
+        
+        // Parse expired dates
+        let exp1 = '', exp2 = '';
+        if (t.expired) {
+            const expStr = String(t.expired).trim();
+            const expDates = expStr.split(',').map(s => s.trim()).filter(s => s);
+            if (expDates[0]) exp1 = formatDateIndo(parseDate(expDates[0]));
+            if (expDates[1]) exp2 = formatDateIndo(parseDate(expDates[1]));
+        }
+        
+        const bgClass = idx % 2 === 1 ? 'pdf-row-even' : '';
+        tableRows += `
+            <tr class="${bgClass}">
+                <td>${idx + 1}</td>
+                <td>${idx === 0 ? stockAwal.toLocaleString('id-ID') : ''}</td>
+                <td>${tglMasuk}</td>
+                <td>${tglKeluar}</td>
+                <td>${jumlah.toLocaleString('id-ID')}</td>
+                <td>${runningStock.toLocaleString('id-ID')}</td>
+                <td>${exp1}</td>
+                <td>${exp2}</td>
+                <td>${t.pic || ''}</td>
+            </tr>`;
+    });
+    
+    // Tambah baris kosong
+    const emptyRows = Math.max(0, 30 - transactions.length);
+    for (let i = 0; i < emptyRows; i++) {
+        const idx = transactions.length + i;
+        tableRows += `<tr class="${idx % 2 === 1 ? 'pdf-row-even' : ''}"><td>${idx + 1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;
+    }
+    
+    const html = `
+        <div class="pdf-container">
+            <div class="pdf-header">
+                <div class="pdf-logo">
+                    <div class="pdf-logo-box">J</div>
+                </div>
+                <div class="pdf-title">CATATAN PENYIMPANAN BAHAN BAKU</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="pdf-info-bar">
+                <div class="pdf-info-item"><strong>Nama Bahan:</strong> ${currentPdfSku}</div>
+                <div class="pdf-info-item"><strong>Periode:</strong> ${periodeLabel}</div>
+                <div class="pdf-info-item"><strong>Produsen:</strong> ${produsen}</div>
+            </div>
+            <div class="pdf-table-wrapper">
+                <table class="pdf-main-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="width: 30px;">NO</th>
+                            <th rowspan="2" style="width: 70px;">STOCK AWAL</th>
+                            <th colspan="2">TANGGAL</th>
+                            <th rowspan="2" style="width: 60px;">JUMLAH</th>
+                            <th rowspan="2" style="width: 60px;">SISA</th>
+                            <th colspan="2">EXP DATE</th>
+                            <th rowspan="2" style="width: 70px;">PIC</th>
+                        </tr>
+                        <tr>
+                            <th style="width: 80px;">MASUK</th>
+                            <th style="width: 80px;">KELUAR</th>
+                            <th style="width: 70px;">1</th>
+                            <th style="width: 70px;">2</th>
+                        </tr>
+                    </thead>
+                    <tbody>${tableRows}</tbody>
+                </table>
+                <div class="pdf-note-box">
+                    <strong>Note:</strong>
+                    <div class="pdf-note-item"><b>Jenis kemasan:</b> ${kemasan}</div>
+                    <div class="pdf-note-item"><b>Unit ukuran:</b> ${getCurrentUom(currentPdfSku)}</div>
+                    <div class="pdf-note-item"><b>Kondisi stock:</b> ${runningStock > 0 ? 'Baik' : 'Habis'}</div>
+                    <div class="pdf-note-item"><b>Lokasi:</b> ${lokasi}</div>
+                </div>
+            </div>
+            <div class="pdf-footer">
+                © 2026 Jago Coffee. All Rights Reserved. Generated: ${new Date().toLocaleString('id-ID')}
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('pdfPreviewContent').innerHTML = html;
+}
         
         async function downloadPDF() {
             if (!currentPdfSku) return;
