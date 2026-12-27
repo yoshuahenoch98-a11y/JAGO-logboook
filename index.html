@@ -22,6 +22,7 @@
   --sh-3:0 24px 60px rgba(23,13,11,.22);
   --sb:264px;--nav-h:68px;
   --grad-brand:linear-gradient(135deg,#E11D2A 0%,#9B1C1C 100%);
+  --grad-side:linear-gradient(170deg,#E11D2A 0%,#C81E1E 48%,#9B1C1C 100%);
   --grad-esp:linear-gradient(165deg,#2B1A17 0%,#170D0B 60%,#3A1414 130%);
   --grad-blue:linear-gradient(135deg,#2563EB,#1E3A8A);
   --grad-violet:linear-gradient(135deg,#7C3AED,#5B21B6);
@@ -51,47 +52,44 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--jago-600),var(--jago-900))}
 *{scrollbar-width:thin;scrollbar-color:var(--jago-600) var(--cream-100)}
 
-/* ===== APP SHELL ===== */
 .app{position:relative;z-index:1;min-height:100vh}
 .sidebar{
   position:fixed;top:0;left:0;bottom:0;width:var(--sb);z-index:60;
-  background:var(--grad-esp);color:#F6E9E4;display:flex;flex-direction:column;
-  border-right:1px solid rgba(255,255,255,.06);overflow:hidden;
+  background:var(--grad-side);color:#fff;display:flex;flex-direction:column;
+  border-right:1px solid rgba(0,0,0,.08);overflow:hidden;
 }
-.sidebar::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
-  background:radial-gradient(400px 200px at 20% 0%,rgba(225,29,42,.25),transparent 60%),radial-gradient(300px 300px at 90% 100%,rgba(245,158,11,.12),transparent 60%);}
+.sidebar::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 220px at 15% -5%,rgba(255,255,255,.22),transparent 60%),radial-gradient(360px 320px at 95% 108%,rgba(0,0,0,.28),transparent 62%);}
 .sb-inner{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;padding:20px 16px}
 .brand{display:flex;align-items:center;gap:12px;padding:6px 8px 18px}
-.brand-badge{width:46px;height:46px;border-radius:13px;background:var(--grad-brand);display:grid;place-items:center;box-shadow:0 8px 20px rgba(225,29,42,.4);flex-shrink:0}
-.brand-badge svg{width:26px;height:26px}
-.brand-txt b{font-family:'Space Grotesk';font-size:17px;font-weight:700;display:block;line-height:1.1;color:#fff}
-.brand-txt span{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#C9A79E}
+.brand-badge{width:50px;height:50px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(0,0,0,.22);flex-shrink:0}
+.brand-badge svg{width:38px;height:38px}
+.brand-txt b{font-family:'Arial Black','Space Grotesk',sans-serif;font-style:italic;font-size:22px;font-weight:900;display:block;line-height:1;color:#fff;letter-spacing:-.03em}
+.brand-txt span{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.78);font-weight:600}
 .nav{display:flex;flex-direction:column;gap:4px;margin-top:6px}
-.nav-lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#9C7A70;padding:10px 12px 6px}
-.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:#D9C3BC;font-weight:600;font-size:13.5px;transition:.18s;position:relative;width:100%;text-align:left}
-.nav-item svg{width:19px;height:19px;flex-shrink:0;opacity:.85}
-.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
-.nav-item.on{background:linear-gradient(135deg,rgba(225,29,42,.9),rgba(155,28,28,.85));color:#fff;box-shadow:0 8px 20px rgba(225,29,42,.3)}
-.nav-item.on svg{opacity:1}
-.nav-item .badge{margin-left:auto;background:rgba(255,255,255,.16);font-size:11px;padding:1px 8px;border-radius:20px;font-weight:700}
-.nav-item.on .badge{background:rgba(255,255,255,.25)}
+.nav-lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.62);padding:10px 12px 6px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:rgba(255,255,255,.92);font-weight:600;font-size:13.5px;transition:.18s;position:relative;width:100%;text-align:left}
+.nav-item svg{width:19px;height:19px;flex-shrink:0;opacity:.9}
+.nav-item:hover{background:rgba(255,255,255,.15);color:#fff}
+.nav-item.on{background:#fff;color:var(--jago-700);box-shadow:0 8px 18px rgba(0,0,0,.2)}
+.nav-item.on svg{opacity:1;color:var(--jago-600)}
+.nav-item .badge{margin-left:auto;background:rgba(255,255,255,.24);color:#fff;font-size:11px;padding:1px 8px;border-radius:20px;font-weight:700}
+.nav-item.on .badge{background:var(--jago-50);color:var(--jago-600)}
 .sb-spacer{flex:1}
 .sb-actions{display:flex;flex-direction:column;gap:8px;margin:12px 0}
-.sb-act{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-weight:600;font-size:13px;color:#fff;transition:.18s}
+.sb-act{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;font-weight:700;font-size:13px;transition:.18s;background:#fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
 .sb-act svg{width:17px;height:17px}
-.sb-act.blue{background:rgba(37,99,235,.22);border:1px solid rgba(37,99,235,.35)}
-.sb-act.blue:hover{background:rgba(37,99,235,.35)}
-.sb-act.violet{background:rgba(124,58,237,.22);border:1px solid rgba(124,58,237,.35)}
-.sb-act.violet:hover{background:rgba(124,58,237,.35)}
-.conn-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-top:6px}
-.conn-row{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:600}
+.sb-act.blue{color:var(--blue)}.sb-act.blue:hover{background:var(--blue-50)}
+.sb-act.violet{color:var(--violet)}.sb-act.violet:hover{background:var(--violet-50)}
+.conn-card{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.24);border-radius:14px;padding:12px;margin-top:6px}
+.conn-row{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;color:#fff}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(245,158,11,.5);animation:pulse 2s infinite}
-.dot.on{background:var(--emerald);box-shadow:0 0 0 0 rgba(16,185,129,.5)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(245,158,11,.45)}70%{box-shadow:0 0 0 8px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
-.conn-sub{font-size:11px;color:#B4948B;margin-top:5px;line-height:1.4}
-.conn-btn{margin-top:9px;width:100%;padding:8px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:600;font-size:12px;transition:.18s}
-.conn-btn:hover{background:rgba(255,255,255,.18)}
-.sb-foot{font-size:10.5px;color:#8A6A60;text-align:center;padding-top:12px}
+.dot.on{background:#34D399;box-shadow:0 0 0 0 rgba(52,211,153,.5)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.4)}70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.conn-sub{font-size:11px;color:rgba(255,255,255,.85);margin-top:5px;line-height:1.4}
+.conn-btn{margin-top:9px;width:100%;padding:8px;border-radius:10px;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:12px;transition:.18s}
+.conn-btn:hover{background:rgba(255,255,255,.34)}
+.sb-foot{font-size:10.5px;color:rgba(255,255,255,.62);text-align:center;padding-top:12px}
 
 .main{margin-left:var(--sb);min-height:100vh;display:flex;flex-direction:column}
 .topbar{position:sticky;top:0;z-index:40;background:rgba(251,247,242,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:14px 26px;display:flex;align-items:center;gap:14px}
@@ -129,7 +127,6 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .rise{animation:rise .5s cubic-bezier(.2,.7,.3,1) both;animation-delay:var(--d,0ms)}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
-/* ===== CARDS / KPI ===== */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-1);position:relative;overflow:hidden;transition:.2s}
 .kpi:hover{transform:translateY(-3px);box-shadow:var(--sh-2)}
@@ -152,7 +149,6 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .panel-b{padding:18px}
 .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:20px}
 
-/* charts */
 .chart-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .bars{flex:1;min-width:240px}
 .bar-svg{width:100%;height:180px;display:block}
@@ -172,7 +168,6 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .dl .vl{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
 .dl .pc{color:var(--muted);font-size:11px;width:38px;text-align:right}
 
-/* toolbar */
 .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .search{position:relative;flex:1;min-width:180px}
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
@@ -187,7 +182,6 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .sel{padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:600;color:var(--ink-2);min-height:44px}
 .sel:focus{outline:none;border-color:var(--jago-500)}
 
-/* ===== STOCK LIST ===== */
 .stock-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .stock-item{border:1px solid var(--line);border-radius:var(--r-md);padding:15px;background:var(--surface);cursor:pointer;transition:.18s;position:relative;display:flex;flex-direction:column;gap:12px;overflow:hidden}
 .stock-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc,var(--emerald))}
@@ -204,10 +198,8 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .si-body{display:flex;align-items:flex-end;justify-content:space-between}
 .si-qty{font-family:'Space Grotesk';font-size:28px;font-weight:700;line-height:1;color:var(--sc)}
 .si-uom{font-size:11px;color:var(--muted);font-weight:600}
-.si-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--surface);border:1px solid var(--line);color:var(--sc)}
 .spark{height:26px;width:100%;margin-top:-4px}
 
-/* ===== FORM ===== */
 .form-row{background:var(--cream-50);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;margin-bottom:14px;animation:rise .35s both}
 .fr-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .fr-tag{background:var(--jago-50);color:var(--jago-600);font-weight:700;font-size:12px;padding:4px 12px;border-radius:20px;border:1px solid var(--jago-100)}
@@ -225,7 +217,6 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .form-row.t-masuk{border-color:#A7F3D0}.form-row.t-keluar{border-color:var(--jago-300)}.form-row.t-expired{border-color:#FDE68A}
 .form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 
-/* ===== TABLE ===== */
 .tbl-wrap{overflow-x:auto;border-radius:var(--r-md);border:1px solid var(--line)}
 table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--surface)}
 .tbl th{background:var(--cream-100);text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);padding:12px 14px;position:sticky;top:0;white-space:nowrap}
@@ -247,7 +238,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .row-act:hover{background:var(--jago-50);color:var(--jago-600)}
 .row-act svg{width:15px;height:15px}
 
-/* ===== REPORTS ===== */
 .rep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .rep-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;display:flex;align-items:center;gap:14px;transition:.18s}
 .rep-card:hover{box-shadow:var(--sh-2);transform:translateY(-2px)}
@@ -257,7 +247,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .rep-info b{font-size:13px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rep-info span{font-size:11.5px;color:var(--muted)}
 
-/* ===== SKU ===== */
 .sku-add{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
 .sku-add input{flex:1;min-width:180px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-transform:uppercase;min-height:46px}
 .sku-add input:focus{outline:none;border-color:var(--jago-500);box-shadow:0 0 0 3px rgba(225,29,42,.1)}
@@ -268,7 +257,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .sku-row .tag{font-size:10px;color:var(--muted);font-weight:600;background:var(--cream-100);padding:2px 8px;border-radius:20px}
 .sku-row .uom{font-size:11px;color:var(--muted);font-weight:600}
 
-/* ===== MODAL / DRAWER ===== */
 .scrim{position:fixed;inset:0;background:rgba(23,13,11,.55);backdrop-filter:blur(4px);z-index:80;opacity:0;pointer-events:none;transition:.25s}
 .scrim.on{opacity:1;pointer-events:auto}
 .modal{position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,.8,.3,1);width:min(94vw,560px);max-height:92vh;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--sh-3);display:flex;flex-direction:column;overflow:hidden}
@@ -287,13 +275,13 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .m-f{padding:14px 22px;border-top:1px solid var(--line-2);background:var(--cream-50);display:flex;align-items:center;gap:10px;flex-shrink:0}
 .m-f .grow{flex:1;font-size:12.5px;color:var(--ink-2);font-weight:600}
 .note{border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5;margin-bottom:16px}
+.note svg{width:15px;height:15px;display:inline-block;vertical-align:-2px;margin-right:5px}
 .note.blue{background:var(--blue-50);color:#1E40AF;border:1px solid #BFDBFE}
 .note.violet{background:var(--violet-50);color:#5B21B6;border:1px solid #DDD6FE}
 .note.amber{background:var(--amber-50);color:#92400E;border:1px solid #FDE68A}
 .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
 .meta-grid .field input{min-height:42px}
 
-/* opname/adjust rows */
 .op-head-row{display:none}
 .op-list{display:flex;flex-direction:column;gap:9px}
 .op-row{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);display:flex;flex-direction:column;gap:9px;transition:.16s}
@@ -310,16 +298,15 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .op-uom{min-width:42px;text-align:right;font-size:11px;color:var(--muted);font-weight:600}
 .d-pos{color:var(--emerald)}.d-neg{color:var(--jago-600)}.d-zero{color:var(--muted)}.d-none{color:var(--muted)}
 
-/* drawer */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(92vw,430px);background:var(--surface);z-index:90;box-shadow:var(--sh-3);transform:translateX(100%);transition:.32s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column}
 .drawer.on{transform:none}
-.dw-h{padding:22px;background:var(--grad-esp);color:#fff;position:relative;flex-shrink:0}
-.dw-h .cat{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#C9A79E}
+.dw-h{padding:22px;background:var(--grad-side);color:#fff;position:relative;flex-shrink:0}
+.dw-h .cat{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.8)}
 .dw-h h3{font-size:21px;font-weight:700;margin-top:4px;padding-right:40px}
 .dw-h .big{font-family:'Space Grotesk';font-size:44px;font-weight:700;line-height:1;margin-top:14px}
-.dw-h .big small{font-size:15px;font-weight:600;color:#C9A79E;margin-left:6px}
+.dw-h .big small{font-size:15px;font-weight:600;color:rgba(255,255,255,.82);margin-left:6px}
 .dw-h .st{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px}
-.dw-x{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.15);display:grid;place-items:center;color:#fff}
+.dw-x{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.2);display:grid;place-items:center;color:#fff}
 .dw-x svg{width:17px;height:17px}
 .dw-b{padding:18px 20px;overflow-y:auto;flex:1}
 .dw-spark{background:var(--cream-50);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px}
@@ -333,7 +320,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .dw-tx .info span{font-size:11px;color:var(--muted)}
 .dw-tx .qty{font-weight:800;font-size:13px}
 
-/* PDF paper */
 .pdf-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:14px 22px;background:var(--cream-50);border-bottom:1px solid var(--line-2);flex-shrink:0}
 .pdf-controls .field{min-width:120px}
 .pdf-controls .field input,.pdf-controls .field select{min-height:40px;padding:8px 11px}
@@ -341,7 +327,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .paper-scale{transform-origin:top center}
 .paper{width:1122px;height:793px;background:#fff;padding:42px 46px;font-family:Arial,Helvetica,sans-serif;color:#000;box-shadow:0 10px 40px rgba(0,0,0,.2);box-sizing:border-box;display:flex;flex-direction:column}
 .p-head{display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid #000;padding-bottom:12px;margin-bottom:14px}
-.p-logo{width:52px;height:52px;background:#DC2626;color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Arial Black',Arial;font-style:italic;font-weight:900;font-size:30px;border-radius:6px}
+.p-logo{width:52px;height:52px;background:#DC2626;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.p-logo svg{width:42px;height:42px}
 .p-title{font-size:21px;font-weight:800;letter-spacing:.02em;text-align:center;flex:1}
 .p-info{display:flex;justify-content:space-between;font-size:13px;margin-bottom:14px}
 .p-info b{font-weight:700}
@@ -355,7 +342,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .p-note .ni{margin-bottom:9px;padding-bottom:5px;border-bottom:1px dotted #999;min-height:20px}
 .p-foot{margin-top:12px;font-size:9.5px;color:#666;text-align:center}
 
-/* toast */
 .toasts{position:fixed;top:18px;right:18px;left:18px;z-index:120;display:flex;flex-direction:column;gap:10px;align-items:flex-end;pointer-events:none}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;padding:13px 16px;border-radius:14px;box-shadow:var(--sh-3);font-size:13px;font-weight:600;max-width:420px;width:100%;animation:toastIn .35s cubic-bezier(.2,.8,.3,1);border-left:4px solid var(--tc,var(--emerald))}
 .toast.ok{--tc:var(--emerald)}.toast.err{--tc:var(--jago-500)}.toast.warn{--tc:var(--amber)}.toast.info{--tc:var(--blue)}
@@ -367,14 +353,11 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 @keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
 @keyframes toastOut{to{opacity:0;transform:translateX(40px)}}
 
-/* loading */
 .loader{position:fixed;inset:0;z-index:130;background:rgba(23,13,11,.5);backdrop-filter:blur(3px);display:none;place-items:center}
 .loader.on{display:grid}
 .loader .box{background:#fff;border-radius:18px;padding:26px 34px;text-align:center;box-shadow:var(--sh-3)}
 .spinner{width:42px;height:42px;border:4px solid var(--jago-100);border-top-color:var(--jago-600);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
 .loader p{font-weight:600;color:var(--ink-2);font-size:13px}
-.skel{background:linear-gradient(90deg,var(--cream-100) 25%,var(--cream-200) 50%,var(--cream-100) 75%);background-size:200% 100%;animation:sh 1.3s infinite;border-radius:var(--r-md);height:110px}
-@keyframes sh{to{background-position:-200% 0}}
 
 .empty{text-align:center;padding:48px 20px;color:var(--muted)}
 .empty .eic{width:64px;height:64px;border-radius:18px;background:var(--cream-100);display:grid;place-items:center;margin:0 auto 14px;color:var(--jago-300)}
@@ -382,10 +365,8 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .empty b{display:block;color:var(--ink-2);font-size:15px;margin-bottom:4px}
 .empty p{font-size:13px}
 
-/* bottom nav */
 .bottomnav{display:none}
 
-/* ===== RESPONSIVE ===== */
 @media(max-width:1180px){.stock-grid{grid-template-columns:repeat(3,1fr)}.rep-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:1024px){
   :root{--sb:0px}
@@ -445,11 +426,10 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 </head>
 <body>
 <div class="app">
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sb-inner">
       <div class="brand">
-        <div class="brand-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Z" fill="#fff"/><path d="M17 9h2.5a2.5 2.5 0 0 1 0 5H17" stroke="#fff" stroke-width="1.6"/><path d="M7 3c0 1-1 1.5-1 2.5M11 3c0 1-1 1.5-1 2.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+        <div class="brand-badge"><svg viewBox="0 0 100 100"><g transform="translate(50 50) skewX(-8) translate(-50 -50)"><rect x="15" y="13" width="70" height="74" rx="22" fill="#E11D2A"/><path d="M57 19H71L51 45H63L43 81H29L49 55H37Z" fill="#fff"/></g></svg></div>
         <div class="brand-txt"><b>JAGO</b><span>Inventory</span></div>
       </div>
       <nav class="nav" id="nav">
@@ -470,11 +450,10 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
         <div class="conn-sub" id="sbConnSub">Data contoh aktif. Hubungkan Google Sheets untuk data live.</div>
         <button class="conn-btn" data-action="openSettings">Pengaturan Koneksi</button>
       </div>
-      <div class="sb-foot">© 2026 Jago Coffee · v3.0</div>
+      <div class="sb-foot">© 2026 Jago Coffee · v3.2</div>
     </div>
   </aside>
 
-  <!-- MAIN -->
   <div class="main">
     <header class="topbar">
       <button class="icon-btn menu-btn" data-action="toggleSidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg></button>
@@ -496,7 +475,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
     </main>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottomnav" id="bottomnav">
     <button class="bn on" data-action="nav" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
     <button class="bn" data-action="nav" data-view="transaksi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>Input</button>
@@ -506,7 +484,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
   </nav>
 </div>
 
-<!-- SCRIM + MODALS -->
 <div class="scrim" id="scrim" data-action="closeAll"></div>
 
 <div class="modal wide" id="opnameModal">
@@ -582,7 +559,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
   <div class="m-f"><span class="grow"></span><button class="btn btn-ghost" data-action="closeAll">Batal</button><button class="btn btn-primary" id="cfOk">Ya, Lanjutkan</button></div>
 </div>
 
-<!-- DRAWER -->
 <div class="drawer" id="drawer">
   <div class="dw-h" id="dwHead"></div>
   <div class="dw-b" id="dwBody"></div>
@@ -593,7 +569,6 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 
 <script>
 "use strict";
-/* ================= META ================= */
 const SKU_META = {
  "SUSU UHT":{uom:"Box",cat:"Dairy"},"OATSIDE":{uom:"Box",cat:"Dairy"},
  "GULA AREN":{uom:"Pcs",cat:"Pemanis"},"BROWN SUGAR":{uom:"Pcs",cat:"Pemanis"},"GRANULATED SUGAR":{uom:"Sak",cat:"Pemanis"},
@@ -610,7 +585,6 @@ const PICS = ["Fira","Ery","Josh","Rhey","Dinda"];
 const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const DAYS = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 
-/* ================= UTIL ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const fmt = n => (Number(n)||0).toLocaleString("id-ID");
@@ -627,16 +601,15 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 function load(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function jagoMark(sq,seam){return '<svg viewBox="0 0 100 100"><g transform="translate(50 50) skewX(-8) translate(-50 -50)"><rect x="15" y="13" width="70" height="74" rx="22" fill="'+sq+'"/><path d="M57 19H71L51 45H63L43 81H29L49 55H37Z" fill="'+seam+'"/></g></svg>';}
 
-/* ================= STATE ================= */
 let DB = load("jago_db_v3");
 let SKUS = load("jago_skus_v3");
 let CFG = load("jago_cfg_v3") || {url:"",sheetId:"1X06k2lfmOPrS_GupWgmYT4g4Rb06G0_82v3sqKcMvmM"};
 let connected = false;
 const UI = {view:"dashboard", sFilter:"all", sSort:"name", sSearch:"", hFilter:"all", hSort:"new", hSearch:"", sel:new Set(),
-  pdf:{sku:DEFAULT_SKUS[0],month:monthISO(),prod:"",pack:"",loc:"Gudang Utama"}, drawer:null, rows:0, undo:null};
+  pdf:{sku:DEFAULT_SKUS[0],month:monthISO(),prod:"",pack:"",loc:"Gudang Utama"}, drawer:null, rows:0};
 
-/* ================= SEED ================= */
 function seed(){
   const rnd = mulberry32(20261227);
   const tx=[]; const now=new Date();
@@ -680,7 +653,6 @@ function seed(){
 if(!DB){DB=seed();save("jago_db_v3",DB);}
 if(!SKUS){SKUS=DEFAULT_SKUS.slice();save("jago_skus_v3",SKUS);}
 
-/* ================= STOCK HELPERS ================= */
 function sortedTx(){return DB.slice().sort((a,b)=>a.ts-b.ts);}
 function stockMap(){const m={};SKUS.forEach(s=>m[s]={qty:0,uom:(SKU_META[s]||{}).uom||"Unit",cat:(SKU_META[s]||{}).cat||"Lainnya"});
  sortedTx().forEach(t=>{if(m[t.sku]){m[t.sku].qty=t.stockSisa;if(t.uom)m[t.sku].uom=t.uom;}});return m;}
@@ -691,7 +663,6 @@ function statusOf(q){return q<=0?"out":q<10?"low":"ok";}
 function stColor(q){return q<=0?"var(--jago-500)":q<10?"var(--amber)":"var(--emerald)";}
 function stLabel(q){return q<=0?"Habis":q<10?"Menipis":"Aman";}
 
-/* ================= API ================= */
 async function gasFetch(payload){
   const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),redirect:"follow"});
   return r.json();
@@ -760,7 +731,6 @@ async function connect(){
   }catch(e){connected=false;return false;}
 }
 
-/* ================= TOAST / LOADER ================= */
 function toast(msg,type="ok",undoFn){
   const icons={ok:"✓",err:"✕",warn:"!",info:"i"};
   const el=document.createElement("div");el.className="toast "+type;
@@ -771,7 +741,6 @@ function toast(msg,type="ok",undoFn){
 }
 function loader(on,text){$("#loaderText").textContent=text||"Memproses…";$("#loader").classList.toggle("on",on);}
 
-/* ================= MODAL CONTROL ================= */
 function openModal(id){$("#scrim").classList.add("on");$("#"+id).classList.add("on");document.body.style.overflow="hidden";}
 function closeAll(){
   $("#scrim").classList.remove("on");
@@ -787,7 +756,6 @@ function confirmDialog(title,msg,onOk){
   openModal("confirmModal");
 }
 
-/* ================= NAV ================= */
 const TITLES={dashboard:["Dashboard","Ringkasan stok & pergerakan bahan baku"],transaksi:["Input Transaksi","Catat barang masuk, keluar & expired"],riwayat:["Riwayat Transaksi","Semua catatan dengan pencarian & filter"],laporan:["Laporan PDF","Cetak catatan penyimpanan per bahan baku"],sku:["Kelola SKU","Tambah & hapus daftar bahan baku"]};
 function nav(view){
   UI.view=view;
@@ -802,7 +770,6 @@ function nav(view){
   renderView(view);
 }
 
-/* ================= RENDER: DASHBOARD ================= */
 function renderDashboard(){
   const m=stockMap();
   const totalUnits=SKUS.reduce((a,s)=>a+(m[s]?.qty||0),0);
@@ -811,11 +778,9 @@ function renderDashboard(){
   const tx=sortedTx();
   const todayTx=tx.filter(t=>fdate(t.ts)===fdate(Date.now())).length;
   const soon=tx.filter(t=>t.expiredDate&&parseDate(t.expiredDate)&&(parseDate(t.expiredDate)-Date.now())<30*864e5&&(parseDate(t.expiredDate)-Date.now())>0).length;
-  // 7-day movement
   const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d);}
   const move=days.map(d=>{const key=fdate(d);let ins=0,outs=0;tx.forEach(t=>{if(fdate(t.ts)===key){ins+=t.qtyMasuk;outs+=t.qtyKeluar;}});return{d,ins,outs};});
   const maxMove=Math.max(1,...move.map(x=>Math.max(x.ins,x.outs)));
-  // category donut
   const cats={};SKUS.forEach(s=>{const c=m[s].cat;cats[c]=(cats[c]||0)+(m[s].qty||0);});
   const catArr=Object.entries(cats).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   const catTotal=catArr.reduce((a,[,v])=>a+v,0)||1;
@@ -828,7 +793,6 @@ function renderDashboard(){
   ];
   const kpiHtml=kpis.map((k,i)=>`<div class="kpi rise" style="--d:${i*60}ms;--kc:${k.kc}"><div class="kpi-top"><div class="kpi-ic">${icon(k.ic)}</div><span class="kpi-trend ${k.tc}">${k.trend}</span></div><div class="kpi-val num">${k.val}</div><div class="kpi-lbl">${k.lbl}</div></div>`).join("");
 
-  // bar chart svg
   const W=520,H=180,pad=26,bw=(W-pad*2)/7;
   let bars="";move.forEach((x,i)=>{const x0=pad+i*bw;const hi=(x.ins/maxMove)*(H-46);const ho=(x.outs/maxMove)*(H-46);
     bars+=`<rect x="${x0+bw*0.18}" y="${H-24-hi}" width="${bw*0.28}" height="${hi}" rx="3" fill="#10B981"><title>${DAYS[x.d.getDay()]} masuk ${fmt(x.ins)}</title></rect>`;
@@ -836,7 +800,6 @@ function renderDashboard(){
     bars+=`<text x="${x0+bw/2}" y="${H-7}" text-anchor="middle" font-size="10" fill="#94827A" font-family="Inter">${DAYS[x.d.getDay()]}</text>`;});
   const barSvg=`<svg class="bar-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${pad}" y1="${H-24}" x2="${W-pad}" y2="${H-24}" stroke="#EADFD6"/>${bars}</svg>`;
 
-  // donut
   let off=0;const R=54,C=2*Math.PI*R;let segs="";
   catArr.forEach(([k,v])=>{const frac=v/catTotal;const len=frac*C;const col=CAT_COLOR[k]||"#94827A";
     segs+=`<circle cx="80" cy="80" r="${R}" fill="none" stroke="${col}" stroke-width="20" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" style="transition:stroke-dashoffset .8s"><title>${k}: ${fmt(v)}</title></circle>`;off+=len;});
@@ -891,7 +854,6 @@ function sparkline(hist,color){
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/></svg>`;
 }
 
-/* ================= RENDER: TRANSAKSI ================= */
 function renderTransaksi(){
   $("#view-transaksi").innerHTML=`
     <div class="panel rise"><div class="panel-h"><h2>Form Input Transaksi</h2><span class="sub">Stock awal & sisa terisi otomatis</span><div class="right"><button class="btn btn-primary btn-sm" data-action="addRow">${icon("plus")} Tambah Baris</button></div></div>
@@ -964,10 +926,8 @@ async function submitTx(){
   UI.rows=0;$("#formRows").innerHTML="";addRow();renderRecent();
 }
 
-/* ================= RENDER: RIWAYAT ================= */
 function renderRiwayat(){
   const tx=sortedTx().reverse();
-  const counts={all:tx.length};["Barang Masuk","Barang Keluar","Expired Barang","Stok Awal Manual","Adjustment Mingguan"].forEach(s=>counts[s]=tx.filter(t=>t.status===s).length);
   $("#view-riwayat").innerHTML=`
     <div class="panel rise"><div class="panel-h"><h2>Riwayat Transaksi</h2><span class="sub">${tx.length} catatan</span><div class="right"><button class="btn btn-soft btn-sm" data-action="exportCsv">${icon("download")} CSV</button></div></div>
     <div class="panel-b">
@@ -1025,7 +985,6 @@ function bulkDel(){
   });
 }
 
-/* ================= RENDER: LAPORAN ================= */
 function renderLaporan(){
   const m=stockMap();
   $("#view-laporan").innerHTML=`
@@ -1039,7 +998,6 @@ function renderLaporan(){
     </div></div>`;
 }
 
-/* ================= RENDER: SKU ================= */
 function renderSku(){
   const m=stockMap();
   $("#view-sku").innerHTML=`
@@ -1064,7 +1022,6 @@ function delSku(name){
   });
 }
 
-/* ================= OPNAME ================= */
 function openOpname(focus){
   $("#opDate").value=todayISO();
   const m=stockMap();
@@ -1093,7 +1050,6 @@ async function opSubmit(){
   toast(items.length+" SKU di-opname ✓","ok",()=>{restore(snap);toast("Opname diurungkan.","info");});
 }
 
-/* ================= ADJUSTMENT ================= */
 function openAdjust(){
   $("#adDate").value=todayISO();const m=stockMap();
   $("#adList").innerHTML=SKUS.map((s,i)=>{const q=m[s].qty;const u=m[s].uom;
@@ -1118,7 +1074,6 @@ async function adSubmit(){
   toast(items.length+" SKU di-adjust ✓ (history utuh)","ok",()=>{restore(snap);toast("Adjustment diurungkan.","info");});
 }
 
-/* ================= DRAWER ================= */
 function openDrawer(sku){
   UI.drawer=sku;const m=stockMap()[sku];const hist=skuHistory(sku);const st=statusOf(m.qty);
   const stBg=st==="out"?"var(--jago-500)":st==="low"?"var(--amber)":"var(--emerald)";
@@ -1140,7 +1095,6 @@ function openDrawer(sku){
   $("#scrim").classList.add("on");$("#drawer").classList.add("on");document.body.style.overflow="hidden";
 }
 
-/* ================= PDF ================= */
 function openPdf(sku){
   UI.pdf.sku=sku||UI.pdf.sku;
   $("#pdfSku").innerHTML=SKUS.map(s=>`<option value="${esc(s)}" ${s===UI.pdf.sku?'selected':''}>${esc(s)}</option>`).join("");
@@ -1170,7 +1124,7 @@ function buildPaper(){
   for(let i=0;i<Math.max(0,20-rows.length);i++){const n=rows.length+i;body+=`<tr><td>${n+1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;}
   const uom=curUom(sku);
   $("#paper").innerHTML=`
-    <div class="p-head"><div class="p-logo">J</div><div class="p-title">CATATAN PENYIMPANAN BAHAN BAKU</div><div style="width:52px"></div></div>
+    <div class="p-head"><div class="p-logo">${jagoMark('#fff','#DC2626')}</div><div class="p-title">CATATAN PENYIMPANAN BAHAN BAKU</div><div style="width:52px"></div></div>
     <div class="p-info"><div><b>Nama Bahan:</b> ${esc(sku)}</div><div><b>Periode:</b> ${MONTHS[mo-1]} ${y}</div><div><b>Produsen:</b> ${esc(UI.pdf.prod||"-")}</div></div>
     <div class="p-body">
       <table class="p-table"><thead><tr><th rowspan="2" style="width:34px">NO</th><th rowspan="2" style="width:78px">STOCK AWAL</th><th colspan="2">TANGGAL</th><th rowspan="2" style="width:66px">JUMLAH</th><th rowspan="2" style="width:66px">SISA</th><th colspan="2">EXP DATE</th><th rowspan="2" style="width:78px">PIC</th></tr><tr><th>MASUK</th><th>KELUAR</th><th>1</th><th>2</th></tr></thead><tbody>${body}</tbody></table>
@@ -1190,7 +1144,6 @@ async function pdfDownload(){
   clone.remove();loader(false);
 }
 
-/* ================= CSV ================= */
 function exportCsv(){
   const tx=sortedTx();if(!tx.length){toast("Belum ada data untuk diexport.","warn");return;}
   const head=["Tanggal","Nama Barang","Status","UOM","Qty Masuk","Qty Keluar","Stock Awal","Stock Sisa","PIC","Tgl Masuk","Tgl Keluar","Expired","Keterangan"];
@@ -1200,7 +1153,6 @@ function exportCsv(){
   toast("CSV berhasil diunduh ✓","ok");
 }
 
-/* ================= SETTINGS ================= */
 function openSettings(){$("#cfgUrl").value=CFG.url;$("#cfgSheet").value=CFG.sheetId;openModal("settingsModal");}
 async function cfgTest(){
   let url=$("#cfgUrl").value.trim();if(!url){toast("Masukkan URL Web App.","warn");return;}
@@ -1226,7 +1178,6 @@ function updateConn(){
   $("#sbConnSub").textContent=live?"Data live dari Google Sheets aktif.":"Data contoh aktif. Hubungkan Google Sheets untuk data live.";
 }
 
-/* ================= ICONS ================= */
 function icon(n){const p={
  box:'<path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/>',
  swap:'<path d="M4 4v5h5M20 20v-5h-5"/><path d="M20 9A8 8 0 0 0 6 5.3L4 7M4 15a8 8 0 0 0 14 3.7l2-1.7"/>',
@@ -1242,7 +1193,6 @@ function icon(n){const p={
  x:'<path d="M6 6l12 12M18 6 6 18"/>'
  }[n]||"";return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;}
 
-/* ================= RENDER ALL ================= */
 function renderView(v){({dashboard:renderDashboard,transaksi:renderTransaksi,riwayat:renderRiwayat,laporan:renderLaporan,sku:renderSku}[v]||renderDashboard)();}
 function renderAll(){
   $("#navHistCount").textContent=DB.length;
@@ -1250,7 +1200,6 @@ function renderAll(){
   renderView(UI.view);updateConn();
 }
 
-/* ================= EVENTS ================= */
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-action]");if(!t)return;
   const a=t.dataset.action;const sku=t.dataset.sku;const id=t.dataset.id;const row=t.dataset.row;const v=t.dataset.v;
@@ -1306,7 +1255,6 @@ async function doRefresh(){
   toast(connected?"Data diperbarui dari Sheets ✓":"Data demo dimuat ulang ✓","ok");
 }
 
-/* ================= INIT ================= */
 (async function init(){
   updateConn();renderAll();
   if(CFG.url){loader(true,"Menghubungkan ke Google Sheets…");const ok=await connect();loader(false);updateConn();if(ok){renderAll();toast("Terhubung ke Google Sheets ✓","ok");}else toast("Gagal terhubung — Mode Demo aktif.","warn");}
