@@ -40,7 +40,7 @@ body{
     radial-gradient(600px 400px at 50% 50%,rgba(139,94,60,.03),transparent 70%);
   background-attachment:fixed;
 }
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.5;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");}
 h1,h2,h3,.disp{font-family:'Space Grotesk','Inter',sans-serif;letter-spacing:-.01em}
 .num{font-variant-numeric:tabular-nums}
@@ -52,7 +52,8 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--jago-600),var(--jago-900))}
 *{scrollbar-width:thin;scrollbar-color:var(--jago-600) var(--cream-100)}
 
-.app{position:relative;z-index:1;min-height:100vh}
+/* .app intentionally has NO z-index so the fixed sidebar competes with the scrim in the root stacking context (fixes mobile blur) */
+.app{position:relative;min-height:100vh}
 .sidebar{
   position:fixed;top:0;left:0;bottom:0;width:var(--sb);z-index:60;
   background:var(--grad-side);color:#fff;display:flex;flex-direction:column;
@@ -147,26 +148,6 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .panel-h .sub{font-size:12px;color:var(--muted)}
 .panel-h .right{margin-left:auto;display:flex;align-items:center;gap:8px}
 .panel-b{padding:18px}
-.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:20px}
-
-.chart-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.bars{flex:1;min-width:240px}
-.bar-svg{width:100%;height:180px;display:block}
-.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
-.lg{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--ink-2)}
-.lg i{width:11px;height:11px;border-radius:4px;display:inline-block}
-.donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-.donut{position:relative;width:160px;height:160px;flex-shrink:0}
-.donut svg{transform:rotate(-90deg)}
-.donut-c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.donut-c b{font-family:'Space Grotesk';font-size:24px;font-weight:700;display:block;line-height:1}
-.donut-c span{font-size:10.5px;color:var(--muted)}
-.dlegend{flex:1;min-width:180px;display:flex;flex-direction:column;gap:7px}
-.dl{display:flex;align-items:center;gap:9px;font-size:12.5px}
-.dl i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
-.dl .nm{font-weight:600;color:var(--ink-2)}
-.dl .vl{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
-.dl .pc{color:var(--muted);font-size:11px;width:38px;text-align:right}
 
 .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .search{position:relative;flex:1;min-width:180px}
@@ -257,7 +238,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 .sku-row .tag{font-size:10px;color:var(--muted);font-weight:600;background:var(--cream-100);padding:2px 8px;border-radius:20px}
 .sku-row .uom{font-size:11px;color:var(--muted);font-weight:600}
 
-.scrim{position:fixed;inset:0;background:rgba(23,13,11,.55);backdrop-filter:blur(4px);z-index:80;opacity:0;pointer-events:none;transition:.25s}
+.scrim{position:fixed;inset:0;background:rgba(23,13,11,.5);backdrop-filter:blur(3px);z-index:80;opacity:0;pointer-events:none;transition:.25s}
 .scrim.on{opacity:1;pointer-events:auto}
 .modal{position:fixed;z-index:90;left:50%;top:50%;transform:translate(-50%,-46%) scale(.97);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,.8,.3,1);width:min(94vw,560px);max-height:92vh;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--sh-3);display:flex;flex-direction:column;overflow:hidden}
 .modal.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
@@ -370,11 +351,10 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 @media(max-width:1180px){.stock-grid{grid-template-columns:repeat(3,1fr)}.rep-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:1024px){
   :root{--sb:0px}
-  .sidebar{transform:translateX(-100%);transition:.3s;width:280px}
+  .sidebar{transform:translateX(-100%);transition:transform .3s;width:280px;z-index:85}
   .sidebar.open{transform:none}
   .main{margin-left:0}
   .menu-btn{display:grid}
-  .grid-2{grid-template-columns:1fr}
   .content{padding:18px 16px 96px}
   .topbar{padding:12px 16px}
   .tb-title h1{font-size:17px}.tb-title p{display:none}
@@ -397,10 +377,10 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
   .field.span2{grid-column:span 2}
   .sku-list{grid-template-columns:1fr}
   .rep-grid{grid-template-columns:1fr}
-  .modal{left:0;right:0;top:auto;bottom:0;transform:translateY(100%);width:100%;max-width:100%;max-height:92vh;border-radius:22px 22px 0 0;opacity:1}
+  .modal{left:0;right:0;top:auto;bottom:0;transform:translateY(100%);width:100%;max-width:100%;max-height:92vh;border-radius:22px 22px 0 0;opacity:1;z-index:95}
   .modal.on{transform:none}
   .modal.wide,.modal.pdf{width:100%}
-  .drawer{width:100%;top:auto;height:92vh;border-radius:22px 22px 0 0;transform:translateY(100%)}
+  .drawer{width:100%;top:auto;height:92vh;border-radius:22px 22px 0 0;transform:translateY(100%);z-index:95}
   .drawer.on{transform:none}
   .meta-grid{grid-template-columns:1fr}
   .op-head-row{display:none}
@@ -450,7 +430,7 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
         <div class="conn-sub" id="sbConnSub">Data contoh aktif. Hubungkan Google Sheets untuk data live.</div>
         <button class="conn-btn" data-action="openSettings">Pengaturan Koneksi</button>
       </div>
-      <div class="sb-foot">© 2026 Jago Coffee · v3.2</div>
+      <div class="sb-foot">© 2026 Jago Coffee · v3.4</div>
     </div>
   </aside>
 
@@ -579,11 +559,9 @@ const SKU_META = {
  "ROBUSTA":{uom:"Box",cat:"Kopi"},"ARABICA":{uom:"Box",cat:"Kopi"}
 };
 const DEFAULT_SKUS = Object.keys(SKU_META);
-const CAT_COLOR = {Dairy:"#2563EB",Pemanis:"#F59E0B",Creamer:"#DB2777",Powder:"#10B981",Sirup:"#7C3AED",Buah:"#F97316",Kopi:"#8B5E3C",Lainnya:"#94827A"};
 const UOMS = ["Kg","Gram","Liter","Ml","Pcs","Box","Pack","Sak","Drum","Roll","Lembar","Unit","Set","Batch","Kaleng"];
 const PICS = ["Fira","Ery","Josh","Rhey","Dinda"];
 const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
-const DAYS = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -778,12 +756,6 @@ function renderDashboard(){
   const tx=sortedTx();
   const todayTx=tx.filter(t=>fdate(t.ts)===fdate(Date.now())).length;
   const soon=tx.filter(t=>t.expiredDate&&parseDate(t.expiredDate)&&(parseDate(t.expiredDate)-Date.now())<30*864e5&&(parseDate(t.expiredDate)-Date.now())>0).length;
-  const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d);}
-  const move=days.map(d=>{const key=fdate(d);let ins=0,outs=0;tx.forEach(t=>{if(fdate(t.ts)===key){ins+=t.qtyMasuk;outs+=t.qtyKeluar;}});return{d,ins,outs};});
-  const maxMove=Math.max(1,...move.map(x=>Math.max(x.ins,x.outs)));
-  const cats={};SKUS.forEach(s=>{const c=m[s].cat;cats[c]=(cats[c]||0)+(m[s].qty||0);});
-  const catArr=Object.entries(cats).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]);
-  const catTotal=catArr.reduce((a,[,v])=>a+v,0)||1;
 
   const kpis=[
     {ic:"box",kc:"var(--grad-brand)",val:fmt(totalUnits),lbl:"Total Unit Stok",trend:`${SKUS.length} SKU`,tc:"flat"},
@@ -793,28 +765,11 @@ function renderDashboard(){
   ];
   const kpiHtml=kpis.map((k,i)=>`<div class="kpi rise" style="--d:${i*60}ms;--kc:${k.kc}"><div class="kpi-top"><div class="kpi-ic">${icon(k.ic)}</div><span class="kpi-trend ${k.tc}">${k.trend}</span></div><div class="kpi-val num">${k.val}</div><div class="kpi-lbl">${k.lbl}</div></div>`).join("");
 
-  const W=520,H=180,pad=26,bw=(W-pad*2)/7;
-  let bars="";move.forEach((x,i)=>{const x0=pad+i*bw;const hi=(x.ins/maxMove)*(H-46);const ho=(x.outs/maxMove)*(H-46);
-    bars+=`<rect x="${x0+bw*0.18}" y="${H-24-hi}" width="${bw*0.28}" height="${hi}" rx="3" fill="#10B981"><title>${DAYS[x.d.getDay()]} masuk ${fmt(x.ins)}</title></rect>`;
-    bars+=`<rect x="${x0+bw*0.52}" y="${H-24-ho}" width="${bw*0.28}" height="${ho}" rx="3" fill="#E11D2A"><title>${DAYS[x.d.getDay()]} keluar ${fmt(x.outs)}</title></rect>`;
-    bars+=`<text x="${x0+bw/2}" y="${H-7}" text-anchor="middle" font-size="10" fill="#94827A" font-family="Inter">${DAYS[x.d.getDay()]}</text>`;});
-  const barSvg=`<svg class="bar-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="${pad}" y1="${H-24}" x2="${W-pad}" y2="${H-24}" stroke="#EADFD6"/>${bars}</svg>`;
-
-  let off=0;const R=54,C=2*Math.PI*R;let segs="";
-  catArr.forEach(([k,v])=>{const frac=v/catTotal;const len=frac*C;const col=CAT_COLOR[k]||"#94827A";
-    segs+=`<circle cx="80" cy="80" r="${R}" fill="none" stroke="${col}" stroke-width="20" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" style="transition:stroke-dashoffset .8s"><title>${k}: ${fmt(v)}</title></circle>`;off+=len;});
-  const donut=`<div class="donut"><svg width="160" height="160" viewBox="0 0 160 160"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#F0E7DE" stroke-width="20"/>${segs}</svg><div class="donut-c"><b class="num">${fmt(catTotal)}</b><span>total unit</span></div></div>`;
-  const dlegend=catArr.map(([k,v])=>`<div class="dl"><i style="background:${CAT_COLOR[k]||'#94827A'}"></i><span class="nm">${k}</span><span class="vl num">${fmt(v)}</span><span class="pc num">${Math.round(v/catTotal*100)}%</span></div>`).join("");
-
   const counts={all:SKUS.length,low:SKUS.filter(s=>statusOf(m[s].qty)==="low").length,out:SKUS.filter(s=>statusOf(m[s].qty)==="out").length,ok:SKUS.filter(s=>statusOf(m[s].qty)==="ok").length};
 
   $("#view-dashboard").innerHTML=`
     <div class="kpis">${kpiHtml}</div>
-    <div class="grid-2">
-      <div class="panel rise" style="--d:120ms"><div class="panel-h"><h2>Pergerakan Stok</h2><span class="sub">7 hari terakhir</span><div class="right"><span class="lg"><i style="background:#10B981"></i>Masuk</span><span class="lg"><i style="background:#E11D2A"></i>Keluar</span></div></div><div class="panel-b"><div class="bars">${barSvg}</div></div></div>
-      <div class="panel rise" style="--d:180ms"><div class="panel-h"><h2>Komposisi Kategori</h2></div><div class="panel-b"><div class="donut-wrap">${donut}<div class="dlegend">${dlegend}</div></div></div></div>
-    </div>
-    <div class="panel rise" style="--d:240ms">
+    <div class="panel rise" style="--d:120ms">
       <div class="panel-h"><h2>Monitoring Stok</h2><span class="sub">${SKUS.length} bahan baku</span><div class="right"><button class="btn btn-soft btn-sm" data-action="openOpname">${icon("clip")} Opname</button><button class="btn btn-soft btn-sm" data-action="openAdjust">${icon("swap")} Adjustment</button></div></div>
       <div class="panel-b">
         <div class="toolbar">
@@ -1206,7 +1161,7 @@ document.addEventListener("click",e=>{
   const stop=()=>{e.preventDefault();e.stopPropagation();};
   switch(a){
     case"nav":nav(t.dataset.view);break;
-    case"toggleSidebar":$("#sidebar").classList.toggle("open");$("#scrim").classList.toggle("on",$("#sidebar").classList.contains("open"));break;
+    case"toggleSidebar":{const open=!$("#sidebar").classList.contains("open");$("#sidebar").classList.toggle("open",open);$("#scrim").classList.toggle("on",open);document.body.style.overflow=open?"hidden":"";break;}
     case"closeAll":closeAll();break;
     case"refresh":doRefresh();break;
     case"openSettings":openSettings();break;
