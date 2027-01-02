@@ -805,11 +805,12 @@ async function pushBackend(newRows,payload,fallbackRows){
 async function apiInsert(rows){
   const snap=snapshot();
   const run={};sortedTx().forEach(t=>run[normSku(t.sku)]=t.stockSisa);
-  const ts=Date.now();const newRows=[];
+  const ts=Date.now();const newRows=[];const live={};
   rows.forEach((r,i)=>{
     const k=normSku(r.namaBarang);
-    const awal=curStock(k);let qm=0,qk=0,sisa=awal;
+    const awal=k in live?live[k]:curStock(k);let qm=0,qk=0,sisa=awal;
     if(r.status==="Barang Masuk"){qm=+r.qty||0;sisa=awal+qm;}else{qk=+r.qty||0;sisa=Math.max(0,awal-qk);}
+    live[k]=sisa;
     newRows.push({id:uid(),ts:ts+i,sku:k,status:r.status,uom:r.uom,qtyMasuk:qm,qtyKeluar:qk,stockAwal:awal,stockSisa:sisa,pic:r.namaPIC,tanggalMasuk:r.tanggalMasuk||"",tanggalKeluar:r.tanggalKeluar||"",expiredDate:r.expiredDate||"",keterangan:r.keterangan||""});
   });
   commitLocal(newRows);
@@ -1016,10 +1017,10 @@ function addRow(prefill){
 }
 function rowVal(id,f){const el=document.querySelector(`#${id} [data-f="${f}"]`);return el?el.value:"";}
 function rowSet(id,f,v){const el=document.querySelector(`#${id} [data-f="${f}"]`);if(el)el.value=v;}
-function rowSku(sel){const id=sel.dataset.row;const sku=sel.value;if(!sku)return;rowSet(id,"awal",curStock(sku));if(!rowVal(id,"uom"))rowSet(id,"uom",curUom(sku));rowCalc(id);}
+function rowSku(sel){const id=sel.dataset.row;const sku=sel.value;if(!sku)return;if(!rowVal(id,"uom"))rowSet(id,"uom",curUom(sku));rowCalc(id);}
 function rowStatus(sel){const id=sel.dataset.row;const row=$("#"+id);row.classList.remove("t-masuk","t-keluar","t-expired");if(sel.value==="Barang Masuk")row.classList.add("t-masuk");else if(sel.value==="Barang Keluar")row.classList.add("t-keluar");else if(sel.value==="Expired Barang")row.classList.add("t-expired");rowCalc(id);}
 function rowQty(inp){rowCalc(inp.dataset.row);}
-function rowCalc(id){const awal=+rowVal(id,"awal")||0;const q=+rowVal(id,"qty")||0;const st=rowVal(id,"status");let s=awal;if(st==="Barang Masuk")s+=q;else if(st==="Barang Keluar"||st==="Expired Barang")s=Math.max(0,awal-q);rowSet(id,"sisa",s);}
+function rowCalc(){const run={};$$("#formRows .form-row:not(.gone)").forEach(r=>{const id=r.id,sku=rowVal(id,"sku");if(!sku)return;const awal=sku in run?run[sku]:curStock(sku),q=+rowVal(id,"qty")||0,st=rowVal(id,"status");let s=awal;if(st==="Barang Masuk")s+=q;else if(st==="Barang Keluar"||st==="Expired Barang")s=Math.max(0,awal-q);run[sku]=s;rowSet(id,"awal",awal);rowSet(id,"sisa",s);});}
 function collectRows(){
   const rows=[];let ok=true,msg="";
   $$("#formRows .form-row").forEach(r=>{const id=r.id;const sku=rowVal(id,"sku");if(!sku)return;
@@ -1224,15 +1225,14 @@ function buildPaper(){
   tx.forEach(t=>{const d=new Date(t.ts);
     if(d<sd){if(t.status==="Stok Awal Manual"){awal=t.stockSisa;last=t.stockSisa;}else if(t.status==="Barang Masuk"){awal+=t.qtyMasuk;last=t.stockSisa;}else{awal-=t.qtyKeluar;if(t.status==="Adjustment Mingguan")awal+=t.qtyMasuk;last=t.stockSisa;}}
     else if(d>=sd&&d<=ed)rows.push(t);});
-  if(last!==null)awal=last;
-  let run=awal;let body="";
+    let run=awal;let body="";
   rows.forEach((t,i)=>{
     const tm=t.tanggalMasuk?fdate(t.tanggalMasuk):(t.status==="Barang Masuk"?fdate(t.ts):"");
     const tk=t.tanggalKeluar?fdate(t.tanggalKeluar):((t.status==="Barang Keluar"||t.status==="Expired Barang")?fdate(t.ts):"");
-    const jl=t.status==="Barang Masuk"?t.qtyMasuk:(t.qtyKeluar||0);
-    if(t.status==="Barang Masuk")run+=t.qtyMasuk;else if(t.status==="Stok Awal Manual")run=t.stockSisa;else run-=t.qtyKeluar;
+    const jl=t.qtyMasuk||t.qtyKeluar||0;const before=run;
+    if(t.status==="Barang Masuk")run+=t.qtyMasuk;else if(t.status==="Stok Awal Manual"||t.status==="Adjustment Mingguan")run=t.stockSisa;else run=Math.max(0,run-t.qtyKeluar);
     let e1="",e2="";if(t.expiredDate){const ex=String(t.expiredDate).split(",").map(x=>x.trim()).filter(Boolean);if(ex[0])e1=fdate(ex[0]);if(ex[1])e2=fdate(ex[1]);}
-    body+=`<tr><td>${i+1}</td><td>${i===0?fmt(awal):""}</td><td>${tm}</td><td>${tk}</td><td>${fmt(jl)}</td><td>${fmt(run)}</td><td>${e1}</td><td>${e2}</td><td>${esc(t.pic)}</td></tr>`;
+    body+=`<tr><td>${i+1}</td><td>${fmt(before)}</td><td>${tm}</td><td>${tk}</td><td>${fmt(jl)}</td><td>${fmt(run)}</td><td>${e1}</td><td>${e2}</td><td>${esc(t.pic)}</td></tr>`;
   });
   for(let i=0;i<Math.max(0,20-rows.length);i++){const n=rows.length+i;body+=`<tr><td>${n+1}</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`;}
   const uom=curUom(sku);
@@ -1345,8 +1345,8 @@ document.addEventListener("click",e=>{
     case"pdf":stop();openPdf(sku);break;
     case"pdfDownload":pdfDownload();break;
     case"addRow":addRow();break;
-    case"delRow":{const r=$("#"+row);if(r){r.style.opacity="0";r.style.transform="translateY(-8px)";r.style.transition=".2s";setTimeout(()=>r.remove(),200);}break;}
-    case"rowRefresh":{const s=rowVal(row,"sku");if(!s){toast("Pilih bahan dulu.","warn");break;}rowSet(row,"awal",curStock(s));rowCalc(row);toast("Stock awal diperbarui ✓","ok");break;}
+    case"delRow":{const r=$("#"+row);if(r){r.style.opacity="0";r.style.transform="translateY(-8px)";r.style.transition=".2s";r.classList.add("gone");rowCalc();setTimeout(()=>r.remove(),200);}break;}
+    case"rowRefresh":{const s=rowVal(row,"sku");if(!s){toast("Pilih bahan dulu.","warn");break;}rowCalc();toast("Stock awal diperbarui ✓","ok");break;}
     case"submitTx":submitTx();break;
     case"resetForm":UI.rows=0;$("#formRows").innerHTML="";addRow();break;
     case"exportCsv":exportCsv();break;
