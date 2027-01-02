@@ -52,7 +52,6 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--jago-600),var(--jago-900))}
 *{scrollbar-width:thin;scrollbar-color:var(--jago-600) var(--cream-100)}
 
-/* .app intentionally has NO z-index so the fixed sidebar competes with the scrim in the root stacking context (fixes mobile blur) */
 .app{position:relative;min-height:100vh}
 .sidebar{
   position:fixed;top:0;left:0;bottom:0;width:var(--sb);z-index:60;
@@ -88,6 +87,7 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink)}
 .dot.on{background:#34D399;box-shadow:0 0 0 0 rgba(52,211,153,.5)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.4)}70%{box-shadow:0 0 0 8px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 .conn-sub{font-size:11px;color:rgba(255,255,255,.85);margin-top:5px;line-height:1.4}
+.conn-pending{font-size:11px;color:#FDE68A;margin-top:6px;font-weight:700;display:none}
 .conn-btn{margin-top:9px;width:100%;padding:8px;border-radius:10px;background:rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:12px;transition:.18s}
 .conn-btn:hover{background:rgba(255,255,255,.34)}
 .sb-foot{font-size:10.5px;color:rgba(255,255,255,.62);text-align:center;padding-top:12px}
@@ -428,9 +428,10 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
       <div class="conn-card">
         <div class="conn-row"><span class="dot" id="sbDot"></span><span id="sbConnText">Mode Demo</span></div>
         <div class="conn-sub" id="sbConnSub">Data contoh aktif. Hubungkan Google Sheets untuk data live.</div>
+        <div class="conn-pending" id="sbPending"></div>
         <button class="conn-btn" data-action="openSettings">Pengaturan Koneksi</button>
       </div>
-      <div class="sb-foot">© 2026 Jago Coffee · v3.4</div>
+      <div class="sb-foot">© 2026 Jago Coffee · v3.5</div>
     </div>
   </aside>
 
@@ -508,16 +509,20 @@ table.tbl{width:100%;border-collapse:collapse;min-width:760px;background:var(--s
 </div>
 
 <div class="modal" id="settingsModal">
-  <div class="m-h esp"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8 2 2 0 1 1-2.8 2.8 1.6 1.6 0 0 0-2.7 1.1 2 2 0 1 1-4 0 1.6 1.6 0 0 0-2.7-1.1 2 2 0 1 1-2.8-2.8A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.5-1 2 2 0 1 1 0-4 1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8 2 2 0 1 1 2.8-2.8A1.6 1.6 0 0 0 9 4.6a1.6 1.6 0 0 0 1-1.5 2 2 0 1 1 4 0 1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3 2 2 0 1 1 2.8 2.8 1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1 2 2 0 1 1 0 4 1.6 1.6 0 0 0-1.5 1Z"/></svg><div style="flex:1"><h3>Pengaturan Koneksi</h3><p>Hubungkan ke Google Apps Script</p></div><button class="m-x" data-action="closeAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button></div>
+  <div class="m-h esp"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8 2 2 0 1 1-2.8 2.8 1.6 1.6 0 0 0-2.7 1.1 2 2 0 1 1-4 0 1.6 1.6 0 0 0-2.7-1.1 2 2 0 1 1-2.8-2.8A1.6 1.6 0 0 0 4.6 15a1.6 1.6 0 0 0-1.5-1 2 2 0 1 1 0-4 1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8 2 2 0 1 1 2.8-2.8A1.6 1.6 0 0 0 9 4.6a1.6 1.6 0 0 0 1-1.5 2 2 0 1 1 4 0 1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3 2 2 0 1 1 2.8 2.8 1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1 2 2 0 1 1 0 4 1.6 1.6 0 0 0-1.5 1Z"/></svg><div style="flex:1"><h3>Pengaturan & Data</h3><p>Koneksi Google Sheets · cadangan & sinkronisasi</p></div><button class="m-x" data-action="closeAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button></div>
   <div class="m-b">
-    <div class="note amber"><b>Mode Demo aktif.</b> Semua fitur berjalan dengan data contoh. Tempel URL Web App Google Apps Script (berakhiran <code>/exec</code>) untuk memakai data live.</div>
+    <div class="note amber"><b>Aman dari kehilangan data.</b> Setiap perubahan disimpan lokal + cadangan otomatis. Jika Sheets kosong/gagal, data lokal TIDAK dihapus. Perubahan yang belum tersinkron ditandai & dicoba ulang otomatis.</div>
     <div class="field" style="margin-bottom:14px"><label>Google Apps Script Web App URL</label><input type="text" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
     <div class="field" style="margin-bottom:16px"><label>Google Sheet ID</label><input type="text" id="cfgSheet" value="1X06k2lfmOPrS_GupWgmYT4g4Rb06G0_82v3sqKcMvmM"></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-green" data-action="cfgTest" style="flex:1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round"/></svg>Test Koneksi</button>
       <button class="btn btn-primary" data-action="cfgSave" style="flex:1">Simpan & Hubungkan</button>
     </div>
-    <button class="btn btn-ghost btn-block" style="margin-top:12px" data-action="cfgDemo">Kembali ke Mode Demo (reset data contoh)</button>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn btn-ghost" style="flex:1" data-action="syncNow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h5M20 20v-5h-5"/><path d="M20 9A8 8 0 0 0 6 5.3L4 7M4 15a8 8 0 0 0 14 3.7l2-1.7"/></svg>Sinkronkan Sekarang</button>
+      <button class="btn btn-ghost" style="flex:1" data-action="restoreBackup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Pulihkan Cadangan</button>
+    </div>
+    <button class="btn btn-ghost btn-block" style="margin-top:10px" data-action="cfgDemo">Kembali ke Mode Demo (reset data contoh)</button>
   </div>
 </div>
 
@@ -581,8 +586,10 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function jagoMark(sq,seam){return '<svg viewBox="0 0 100 100"><g transform="translate(50 50) skewX(-8) translate(-50 -50)"><rect x="15" y="13" width="70" height="74" rx="22" fill="'+sq+'"/><path d="M57 19H71L51 45H63L43 81H29L49 55H37Z" fill="'+seam+'"/></g></svg>';}
 
+/* ===== STATE: local-first, non-destructive sync, pending queue, auto-backup ===== */
 let DB = load("jago_db_v3");
 let SKUS = load("jago_skus_v3");
+let PENDING = load("jago_pending_v3") || [];
 let CFG = load("jago_cfg_v3") || {url:"",sheetId:"1X06k2lfmOPrS_GupWgmYT4g4Rb06G0_82v3sqKcMvmM"};
 let connected = false;
 const UI = {view:"dashboard", sFilter:"all", sSort:"name", sSearch:"", hFilter:"all", hSort:"new", hSearch:"", sel:new Set(),
@@ -628,10 +635,19 @@ function seed(){
   tx.sort((a,b)=>a.ts-b.ts);
   return tx;
 }
-if(!DB){DB=seed();save("jago_db_v3",DB);}
-if(!SKUS){SKUS=DEFAULT_SKUS.slice();save("jago_skus_v3",SKUS);}
+if(!DB||!Array.isArray(DB)){DB=seed();}
+if(!SKUS||!Array.isArray(SKUS)||!SKUS.length){SKUS=DEFAULT_SKUS.slice();}
+/* auto-recover: if data somehow empty but a backup exists, restore it so the dashboard never blanks */
+(function recover(){
+  if(DB.length===0 && PENDING.length===0){
+    const b=load("jago_backup_v3");
+    if(b&&Array.isArray(b.DB)&&b.DB.length){DB=b.DB;SKUS=(b.SKUS&&b.SKUS.length)?b.SKUS:SKUS;PENDING=Array.isArray(b.PENDING)?b.PENDING:[];
+      setTimeout(()=>toast("Data dipulihkan otomatis dari cadangan ✓","info"),700);}
+  }
+})();
 
-function sortedTx(){return DB.slice().sort((a,b)=>a.ts-b.ts);}
+function allTx(){return DB.concat(PENDING);}
+function sortedTx(){return allTx().slice().sort((a,b)=>a.ts-b.ts);}
 function stockMap(){const m={};SKUS.forEach(s=>m[s]={qty:0,uom:(SKU_META[s]||{}).uom||"Unit",cat:(SKU_META[s]||{}).cat||"Lainnya"});
  sortedTx().forEach(t=>{if(m[t.sku]){m[t.sku].qty=t.stockSisa;if(t.uom)m[t.sku].uom=t.uom;}});return m;}
 function curStock(sku){let q=0;sortedTx().forEach(t=>{if(t.sku===sku)q=t.stockSisa;});return q;}
@@ -645,68 +661,98 @@ async function gasFetch(payload){
   const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),redirect:"follow"});
   return r.json();
 }
-function persist(){save("jago_db_v3",DB);save("jago_skus_v3",SKUS);save("jago_cfg_v3",CFG);}
-function snapshot(){return JSON.stringify({DB,SKUS});}
-function restore(snap){const o=JSON.parse(snap);DB=o.DB;SKUS=o.SKUS;persist();renderAll();}
+function persist(){save("jago_db_v3",DB);save("jago_skus_v3",SKUS);save("jago_pending_v3",PENDING);save("jago_cfg_v3",CFG);}
+function backup(){save("jago_backup_v3",{DB,SKUS,PENDING,ts:Date.now()});}
+function snapshot(){return JSON.stringify({DB,SKUS,PENDING});}
+function restore(snap){const o=JSON.parse(snap);DB=o.DB;SKUS=o.SKUS;PENDING=o.PENDING||[];persist();backup();renderAll();}
+function toInsertRow(t){return{namaBarang:t.sku,status:t.status,uom:t.uom,qtyMasuk:t.qtyMasuk,qtyKeluar:t.qtyKeluar,stockAwal:t.stockAwal,stockSisa:t.stockSisa,namaPIC:t.pic,tanggalMasuk:t.tanggalMasuk,tanggalKeluar:t.tanggalKeluar,expiredDate:t.expiredDate,keterangan:t.keterangan};}
+function mapRow(r){return{id:uid(),ts:(parseDate(r[0])||new Date()).getTime(),sku:String(r[2]||"").trim(),status:String(r[3]||"").trim(),uom:r[4]||"Unit",qtyMasuk:+r[5]||0,qtyKeluar:+r[6]||0,stockAwal:+r[7]||0,stockSisa:+r[8]||0,pic:r[9]||"",tanggalMasuk:r[10]||"",tanggalKeluar:r[11]||"",expiredDate:r[12]||"",keterangan:r[13]||""};}
 
+/* commit locally first (never lost), then try backend; keep as PENDING until confirmed */
+function commitLocal(newRows){
+  if(connected){PENDING=PENDING.concat(newRows);}else{DB=DB.concat(newRows);}
+  persist();backup();renderAll();
+}
+async function pushBackend(newRows,payload,fallbackRows){
+  if(!connected)return;
+  try{
+    let r=await gasFetch(payload);
+    if(r.status!=="success"&&fallbackRows){r=await gasFetch({action:"insert",rows:fallbackRows});}
+    if(r.status==="success"){
+      const ids=new Set(newRows.map(x=>x.id));
+      PENDING=PENDING.filter(x=>!ids.has(x.id));
+      persist();
+      await syncRemote();
+      backup();renderAll();
+    }else{persist();toast("Tersimpan lokal · menunggu sinkronisasi Sheets.","warn");}
+  }catch(e){persist();toast("Offline · perubahan aman tersimpan lokal.","warn");}
+}
 async function apiInsert(rows){
   const snap=snapshot();
   const run={};sortedTx().forEach(t=>run[t.sku]=t.stockSisa);
-  const ts=Date.now();
+  const ts=Date.now();const newRows=[];
   rows.forEach((r,i)=>{
     const awal=run[r.namaBarang]||0;let qm=0,qk=0,sisa=awal;
-    if(r.status==="Barang Masuk"){qm=+r.qty||0;sisa=awal+qm;}
-    else{qk=+r.qty||0;sisa=Math.max(0,awal-qk);}
+    if(r.status==="Barang Masuk"){qm=+r.qty||0;sisa=awal+qm;}else{qk=+r.qty||0;sisa=Math.max(0,awal-qk);}
     run[r.namaBarang]=sisa;
-    DB.push({id:uid(),ts:ts+i,sku:r.namaBarang,status:r.status,uom:r.uom,qtyMasuk:qm,qtyKeluar:qk,stockAwal:awal,stockSisa:sisa,
-      pic:r.namaPIC,tanggalMasuk:r.tanggalMasuk||"",tanggalKeluar:r.tanggalKeluar||"",expiredDate:r.expiredDate||"",keterangan:r.keterangan||""});
+    newRows.push({id:uid(),ts:ts+i,sku:r.namaBarang,status:r.status,uom:r.uom,qtyMasuk:qm,qtyKeluar:qk,stockAwal:awal,stockSisa:sisa,pic:r.namaPIC,tanggalMasuk:r.tanggalMasuk||"",tanggalKeluar:r.tanggalKeluar||"",expiredDate:r.expiredDate||"",keterangan:r.keterangan||""});
   });
-  persist();renderAll();
-  if(connected){try{await gasFetch({action:"insert",rows:rows.map(r=>({...r,qtyMasuk:r.status==="Barang Masuk"?(+r.qty||0):0,qtyKeluar:r.status!=="Barang Masuk"?(+r.qty||0):0}))});}catch(e){}}
+  commitLocal(newRows);
+  await pushBackend(newRows,{action:"insert",rows:newRows.map(toInsertRow)},newRows.map(toInsertRow));
   return snap;
 }
 async function apiOpname(items){
-  const snap=snapshot();const ts=Date.now();
-  items.forEach((it,i)=>{DB.push({id:uid(),ts:ts+i,sku:it.namaBarang,status:"Stok Awal Manual",uom:it.uom,qtyMasuk:0,qtyKeluar:0,stockAwal:it.stockFisik,stockSisa:it.stockFisik,pic:it.pic,tanggalMasuk:it.tanggal,tanggalKeluar:"",expiredDate:"",keterangan:it.keterangan});});
-  persist();renderAll();
-  if(connected){try{await gasFetch({action:"stockOpname",items});}catch(e){}}
+  const snap=snapshot();const ts=Date.now();const newRows=[];
+  items.forEach((it,i)=>{newRows.push({id:uid(),ts:ts+i,sku:it.namaBarang,status:"Stok Awal Manual",uom:it.uom,qtyMasuk:0,qtyKeluar:0,stockAwal:it.stockFisik,stockSisa:it.stockFisik,pic:it.pic,tanggalMasuk:it.tanggal,tanggalKeluar:"",expiredDate:"",keterangan:it.keterangan});});
+  commitLocal(newRows);
+  await pushBackend(newRows,{action:"stockOpname",items},newRows.map(toInsertRow));
   return snap;
 }
 async function apiAdjust(items){
-  const snap=snapshot();const ts=Date.now();const run={};sortedTx().forEach(t=>run[t.sku]=t.stockSisa);
+  const snap=snapshot();const ts=Date.now();const run={};sortedTx().forEach(t=>run[t.sku]=t.stockSisa);const newRows=[];
   items.forEach((it,i)=>{const sys=run[it.namaBarang]||0;const dl=it.stockFisik-sys;if(dl===0)return;
-    DB.push({id:uid(),ts:ts+i,sku:it.namaBarang,status:"Adjustment Mingguan",uom:it.uom,qtyMasuk:dl>0?dl:0,qtyKeluar:dl<0?-dl:0,stockAwal:sys,stockSisa:it.stockFisik,pic:it.pic,tanggalMasuk:it.tanggal,tanggalKeluar:"",expiredDate:"",keterangan:it.keterangan});
+    newRows.push({id:uid(),ts:ts+i,sku:it.namaBarang,status:"Adjustment Mingguan",uom:it.uom,qtyMasuk:dl>0?dl:0,qtyKeluar:dl<0?-dl:0,stockAwal:sys,stockSisa:it.stockFisik,pic:it.pic,tanggalMasuk:it.tanggal,tanggalKeluar:"",expiredDate:"",keterangan:it.keterangan});
     run[it.namaBarang]=it.stockFisik;});
-  persist();renderAll();
-  if(connected){try{await gasFetch({action:"weeklyAdjustment",items});}catch(e){}}
+  if(!newRows.length)return snap;
+  commitLocal(newRows);
+  await pushBackend(newRows,{action:"weeklyAdjustment",items},newRows.map(toInsertRow));
   return snap;
 }
 async function apiAddSku(name){
   const snap=snapshot();name=name.toUpperCase();
   if(!SKUS.includes(name))SKUS.push(name);
   if(!SKU_META[name])SKU_META[name]={uom:"Unit",cat:"Lainnya"};
-  persist();renderAll();
+  persist();backup();renderAll();
   if(connected){try{await gasFetch({action:"addSku",namaSku:name,satuan:"Unit"});}catch(e){}}
   return snap;
 }
 async function apiDelSku(name){
-  const snap=snapshot();SKUS=SKUS.filter(s=>s!==name);persist();renderAll();
+  const snap=snapshot();SKUS=SKUS.filter(s=>s!==name);persist();backup();renderAll();
   if(connected){try{await gasFetch({action:"deleteSku",namaSku:name});}catch(e){}}
   return snap;
 }
-async function connect(){
+/* non-destructive remote sync: NEVER wipe local on empty/invalid response */
+async function syncRemote(){
   if(!CFG.url){connected=false;return false;}
   try{
     const t=await gasFetch({action:"test"});
-    if(t.status!=="success")throw new Error(t.message||"gagal");
+    if(t.status!=="success")throw new Error("test");
     const d=await gasFetch({action:"getData"});
     const s=await gasFetch({action:"getSkus"});
-    if(d.status==="success"&&Array.isArray(d.data)&&d.data.length>1){
-      DB=d.data.slice(1).map(r=>({id:uid(),ts:(parseDate(r[0])||new Date()).getTime(),sku:String(r[2]||"").trim(),status:String(r[3]||"").trim(),uom:r[4]||"Unit",qtyMasuk:+r[5]||0,qtyKeluar:+r[6]||0,stockAwal:+r[7]||0,stockSisa:+r[8]||0,pic:r[9]||"",tanggalMasuk:r[10]||"",tanggalKeluar:r[11]||"",expiredDate:r[12]||"",keterangan:r[13]||""})).filter(t=>t.sku);
-    }
-    if(s.status==="success"&&Array.isArray(s.skus)){SKUS=Array.from(new Set([...DEFAULT_SKUS,...s.skus.map(x=>String(x).trim().toUpperCase())]));}
+    let valid=[];
+    if(d.status==="success"&&Array.isArray(d.data)&&d.data.length>1){valid=d.data.slice(1).map(mapRow).filter(x=>x.sku);}
+    if(valid.length>0){backup();DB=valid;}
+    const remoteSkus=(s.status==="success"&&Array.isArray(s.skus))?s.skus.map(x=>String(x).trim().toUpperCase()).filter(Boolean):[];
+    SKUS=Array.from(new Set([...DEFAULT_SKUS,...remoteSkus,...SKUS,...PENDING.map(p=>p.sku)]));
     connected=true;persist();return true;
   }catch(e){connected=false;return false;}
+}
+async function flushPending(){
+  if(!connected||!PENDING.length)return;
+  try{
+    const r=await gasFetch({action:"insert",rows:PENDING.map(toInsertRow)});
+    if(r.status==="success"){PENDING=[];persist();await syncRemote();backup();renderAll();toast("Perubahan lokal tersinkron ke Sheets ✓","ok");}
+  }catch(e){}
 }
 
 function toast(msg,type="ok",undoFn){
@@ -930,12 +976,12 @@ function renderBulk(){
   z.innerHTML=`<div class="bulkbar"><b>${UI.sel.size} dipilih</b><button class="btn btn-soft btn-sm" data-action="selClear">Batal Pilih</button><button class="btn btn-sm" style="background:var(--jago-500);color:#fff;margin-left:auto" data-action="bulkDel">${icon("trash")} Hapus Terpilih</button></div>`;
 }
 function delTx(id){
-  const snap=snapshot();DB=DB.filter(t=>t.id!==id);UI.sel.delete(id);persist();renderAll();
+  const snap=snapshot();DB=DB.filter(t=>t.id!==id);PENDING=PENDING.filter(t=>t.id!==id);UI.sel.delete(id);persist();backup();renderAll();
   toast("Transaksi dihapus.","info",()=>{restore(snap);toast("Dikembalikan ✓","ok");});
 }
 function bulkDel(){
   const n=UI.sel.size;confirmDialog("Hapus "+n+" transaksi?","Catatan terpilih akan dihapus. Kamu bisa mengurungkan sesaat setelahnya.",()=>{
-    const snap=snapshot();DB=DB.filter(t=>!UI.sel.has(t.id));UI.sel.clear();persist();renderAll();
+    const snap=snapshot();DB=DB.filter(t=>!UI.sel.has(t.id));PENDING=PENDING.filter(t=>!UI.sel.has(t.id));UI.sel.clear();persist();backup();renderAll();
     toast(n+" transaksi dihapus.","info",()=>{restore(snap);toast("Dikembalikan ✓","ok");});
   });
 }
@@ -1120,10 +1166,20 @@ async function cfgSave(){
   let url=$("#cfgUrl").value.trim();if(url&&!url.endsWith("/exec"))url=url.replace(/\/+$/,"")+"/exec";
   CFG.url=url;CFG.sheetId=$("#cfgSheet").value.trim();persist();
   if(!url){connected=false;updateConn();closeAll();toast("Mode Demo aktif.","info");renderAll();return;}
-  loader(true,"Menghubungkan & memuat data…");const ok=await connect();loader(false);updateConn();closeAll();
-  if(ok){toast("Terhubung ke Google Sheets ✓","ok");renderAll();}else toast("Gagal terhubung. Kembali ke Mode Demo.","err");
+  loader(true,"Menghubungkan & memuat data…");const ok=await syncRemote();if(ok)await flushPending();loader(false);updateConn();closeAll();
+  if(ok){toast("Terhubung ke Google Sheets ✓","ok");renderAll();}else toast("Gagal terhubung. Data lokal tetap aman (Mode Demo).","warn");
 }
-function cfgDemo(){CFG.url="";connected=false;DB=seed();SKUS=DEFAULT_SKUS.slice();persist();updateConn();closeAll();renderAll();toast("Mode Demo direset dengan data contoh.","info");}
+async function syncNow(){
+  if(!CFG.url){toast("Belum ada URL Sheets. Mode Demo aktif.","warn");return;}
+  loader(true,"Menyinkronkan…");const ok=await syncRemote();if(ok)await flushPending();loader(false);updateConn();renderAll();closeAll();
+  toast(ok?"Sinkronisasi selesai ✓":"Gagal terhubung. Data lokal tetap aman.",ok?"ok":"warn");
+}
+function restoreBackup(){
+  const b=load("jago_backup_v3");
+  if(b&&Array.isArray(b.DB)&&b.DB.length){DB=b.DB;SKUS=(b.SKUS&&b.SKUS.length)?b.SKUS:SKUS;PENDING=Array.isArray(b.PENDING)?b.PENDING:[];persist();renderAll();closeAll();toast("Data dipulihkan dari cadangan ✓","ok");}
+  else toast("Belum ada cadangan tersimpan.","warn");
+}
+function cfgDemo(){CFG.url="";connected=false;DB=seed();SKUS=DEFAULT_SKUS.slice();PENDING=[];persist();backup();updateConn();closeAll();renderAll();toast("Mode Demo direset dengan data contoh.","info");}
 function updateConn(){
   const live=connected;
   $("#connPill").className="pill "+(live?"live":"demo");
@@ -1131,6 +1187,9 @@ function updateConn(){
   $("#sbDot").className="dot "+(live?"on":"");
   $("#sbConnText").textContent=live?"Terhubung":"Mode Demo";
   $("#sbConnSub").textContent=live?"Data live dari Google Sheets aktif.":"Data contoh aktif. Hubungkan Google Sheets untuk data live.";
+  const p=$("#sbPending");
+  if(PENDING.length){p.style.display="block";p.textContent="⏳ "+PENDING.length+" perubahan menunggu sinkronisasi";}
+  else p.style.display="none";
 }
 
 function icon(n){const p={
@@ -1150,7 +1209,7 @@ function icon(n){const p={
 
 function renderView(v){({dashboard:renderDashboard,transaksi:renderTransaksi,riwayat:renderRiwayat,laporan:renderLaporan,sku:renderSku}[v]||renderDashboard)();}
 function renderAll(){
-  $("#navHistCount").textContent=DB.length;
+  $("#navHistCount").textContent=allTx().length;
   $("#navSkuCount").textContent=SKUS.length;
   renderView(UI.view);updateConn();
 }
@@ -1187,6 +1246,7 @@ document.addEventListener("click",e=>{
     case"opCopy":opCopy();break;case"opClear":opClear();break;case"opSubmit":opSubmit();break;
     case"adClear":adClear();break;case"adSubmit":adSubmit();break;
     case"cfgTest":cfgTest();break;case"cfgSave":cfgSave();break;case"cfgDemo":cfgDemo();break;
+    case"syncNow":syncNow();break;case"restoreBackup":restoreBackup();break;
   }
 });
 document.addEventListener("input",e=>{const t=e.target;const h=t.dataset.oninput;if(!h)return;
@@ -1205,14 +1265,15 @@ window.addEventListener("resize",()=>{if($("#pdfModal").classList.contains("on")
 
 async function doRefresh(){
   const btn=$("#refreshBtn");btn.classList.add("spin");
-  if(connected){loader(true,"Memuat data terbaru…");await connect();loader(false);updateConn();}
+  if(connected){loader(true,"Memuat data terbaru…");await syncRemote();await flushPending();loader(false);updateConn();}
   renderAll();setTimeout(()=>btn.classList.remove("spin"),600);
-  toast(connected?"Data diperbarui dari Sheets ✓":"Data demo dimuat ulang ✓","ok");
+  toast(connected?"Data diperbarui dari Sheets ✓":"Data dimuat ulang ✓","ok");
 }
 
 (async function init(){
-  updateConn();renderAll();
-  if(CFG.url){loader(true,"Menghubungkan ke Google Sheets…");const ok=await connect();loader(false);updateConn();if(ok){renderAll();toast("Terhubung ke Google Sheets ✓","ok");}else toast("Gagal terhubung — Mode Demo aktif.","warn");}
+  persist();backup();updateConn();renderAll();
+  if(CFG.url){loader(true,"Menghubungkan ke Google Sheets…");const ok=await syncRemote();if(ok)await flushPending();loader(false);updateConn();renderAll();
+    if(ok)toast("Terhubung ke Google Sheets ✓","ok");else toast("Gagal terhubung — data lokal tetap aman.","warn");}
 })();
 </script>
 </body>
