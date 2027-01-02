@@ -9,7 +9,6 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
 :root{
   --jago-50:#FEF2F2;--jago-100:#FEE2E2;--jago-300:#FCA5A5;--jago-500:#E11D2A;--jago-600:#C81E1E;--jago-700:#9B1C1C;--jago-900:#5C1010;
@@ -462,6 +461,19 @@ h1,h2,h3,.disp,.kpi-val,.si-qty,.dw-h .big{font-family:'Inter',system-ui,sans-se
 .p-logo{width:60px;height:auto;background:none;border-radius:0;object-fit:contain}
 @media(max-width:1024px){:root{--sb:0px}.sidebar{width:280px}.tb-mark{display:block}}
 @media(max-width:560px){.tb-right .pill{display:none}.panel-h{flex-wrap:wrap}.panel-h .right{width:100%;margin-left:0}}
+.form-row.over{border-color:var(--jago-500);background:var(--jago-50)}
+.over-msg{color:var(--jago-700);font-size:12px;font-weight:600;margin-top:10px}.over-msg:empty{display:none}
+.sku-row .min{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);font-weight:600}
+.sku-row .min input{width:64px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+@media(max-width:560px){.sku-row{flex-wrap:wrap}.sku-row .nm{flex-basis:100%}}
+#printArea{display:none}
+@page{size:A4 landscape;margin:0}
+@media print{
+  body.printing{background:#fff;overflow:visible!important;height:auto}
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing #printArea{display:block}
+  body.printing .paper{box-shadow:none;width:297mm;height:auto;min-height:209mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
@@ -585,7 +597,7 @@ h1,h2,h3,.disp,.kpi-val,.si-qty,.dw-h .big{font-family:'Inter',system-ui,sans-se
 </div>
 
 <div class="modal pdf" id="pdfModal">
-  <div class="m-h brand"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5" stroke-linejoin="round"/></svg><div style="flex:1"><h3>Laporan PDF</h3><p id="pdfSub">—</p></div><button class="btn btn-ghost btn-sm" data-action="pdfDownload" style="background:#fff;color:var(--jago-600)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</button><button class="m-x" data-action="closeAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button></div>
+  <div class="m-h brand"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5" stroke-linejoin="round"/></svg><div style="flex:1"><h3>Laporan PDF</h3><p id="pdfSub">—</p></div><button class="btn btn-ghost btn-sm" data-action="pdfDownload" style="background:#fff;color:var(--jago-600)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>Simpan PDF</button><button class="m-x" data-action="closeAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18" stroke-linecap="round"/></svg></button></div>
   <div class="pdf-controls">
     <div class="field"><label>Bahan</label><select id="pdfSku" data-onchange="pdfSku"></select></div>
     <div class="field"><label>Periode</label><input type="month" id="pdfMonth" data-onchange="pdfOpt"></div>
@@ -650,6 +662,8 @@ let DB = load("jago_db_v3");
 let SKUS = load("jago_skus_v3");
 let PENDING = load("jago_pending_v3") || [];
 let CFG = load("jago_cfg_v3") || {url:"",sheetId:"1X06k2lfmOPrS_GupWgmYT4g4Rb06G0_82v3sqKcMvmM"};
+const GAS_URL="https://script.google.com/macros/s/AKfycbzBoiGX6dEDL0o8hQt7ehkUx684tSw93fW7vLfpOVpJRVe8UnmP2d1ghsPGAeq4hqeDyA/exec";
+if(!CFG.url&&!CFG.demo){CFG.url=GAS_URL;}
 let connected = false;
 let REV = 0;
 const UI = {view:"dashboard", sFilter:"all", sSort:"name", sSearch:"", hFilter:"all", hSort:"new", hSearch:"", sel:new Set(),
@@ -695,7 +709,7 @@ function seed(){
   tx.sort((a,b)=>a.ts-b.ts);
   return tx;
 }
-if(!DB||!Array.isArray(DB)){DB=seed();}
+if(!DB||!Array.isArray(DB)){DB=CFG.url?[]:seed();}
 if(!SKUS||!Array.isArray(SKUS)||!SKUS.length){SKUS=DEFAULT_SKUS.slice();}
 /* normalize stored data so dashboard matching never fails on case/whitespace */
 DB.forEach(t=>{t.sku=normSku(t.sku);});
@@ -734,9 +748,11 @@ function stockMap(){const {run,meta}=computeStock();const m={};
 function curStock(sku){const {run}=computeStock();return run[normSku(sku)]||0;}
 function curUom(sku){const tx=sortedTx().filter(t=>normSku(t.sku)===normSku(sku));for(let i=tx.length-1;i>=0;i--)if(tx[i].uom)return tx[i].uom;return (SKU_META[normSku(sku)]||{}).uom||"Unit";}
 function skuHistory(sku){return sortedTx().filter(t=>normSku(t.sku)===normSku(sku));}
-function statusOf(q){return q<=0?"out":q<10?"low":"ok";}
-function stColor(q){return q<=0?"var(--jago-500)":q<10?"var(--amber)":"var(--emerald)";}
-function stLabel(q){return q<=0?"Habis":q<10?"Menipis":"Aman";}
+const MINS=load("jago_min_v3")||{};
+function minOf(s){return MINS[normSku(s)]??10;}
+function statusOf(q,s){return q<=0?"out":q<=minOf(s)?"low":"ok";}
+function stColor(q,s){return {out:"var(--jago-500)",low:"var(--amber)",ok:"var(--emerald)"}[statusOf(q,s)];}
+function stLabel(q,s){return {out:"Habis",low:"Menipis",ok:"Aman"}[statusOf(q,s)];}
 
 async function gasFetch(payload){
   const r=await fetch(CFG.url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),redirect:"follow"});
@@ -910,7 +926,7 @@ function nav(view){
 function renderDashboard(){
   const m=stockMap();
   const totalUnits=SKUS.reduce((a,s)=>a+(m[s]?.qty||0),0);
-  const low=SKUS.filter(s=>(m[s]?.qty||0)>0&&(m[s]?.qty||0)<10).length;
+  const low=SKUS.filter(s=>statusOf(m[s]?.qty||0,s)==="low").length;
   const out=SKUS.filter(s=>(m[s]?.qty||0)<=0).length;
   const tx=sortedTx();
   const todayTx=tx.filter(t=>fdate(t.ts)===fdate(Date.now())).length;
@@ -924,7 +940,7 @@ function renderDashboard(){
   ];
   const kpiHtml=kpis.map((k,i)=>`<div class="kpi rise" style="--d:${i*60}ms;--kc:${k.kc}"><div class="kpi-top"><div class="kpi-ic">${icon(k.ic)}</div><span class="kpi-trend ${k.tc}">${k.trend}</span></div><div class="kpi-val num">${k.val}</div><div class="kpi-lbl">${k.lbl}</div></div>`).join("");
 
-  const counts={all:SKUS.length,low:SKUS.filter(s=>statusOf(m[s].qty)==="low").length,out:SKUS.filter(s=>statusOf(m[s].qty)==="out").length,ok:SKUS.filter(s=>statusOf(m[s].qty)==="ok").length};
+  const counts={all:SKUS.length,low:SKUS.filter(s=>statusOf(m[s].qty,s)==="low").length,out:SKUS.filter(s=>statusOf(m[s].qty,s)==="out").length,ok:SKUS.filter(s=>statusOf(m[s].qty,s)==="ok").length};
 
   $("#view-dashboard").innerHTML=`
     <div class="kpis">${kpiHtml}</div>
@@ -948,16 +964,16 @@ function renderDashboard(){
 function stockCards(m){
   let list=SKUS.slice();
   if(UI.sSearch)list=list.filter(s=>s.toLowerCase().includes(UI.sSearch.toLowerCase()));
-  if(UI.sFilter!=="all")list=list.filter(s=>statusOf(m[s].qty)===UI.sFilter);
+  if(UI.sFilter!=="all")list=list.filter(s=>statusOf(m[s].qty,s)===UI.sFilter);
   if(UI.sSort==="name")list.sort((a,b)=>a.localeCompare(b));
   if(UI.sSort==="low")list.sort((a,b)=>m[a].qty-m[b].qty);
   if(UI.sSort==="high")list.sort((a,b)=>m[b].qty-m[a].qty);
   if(!list.length)return `<div class="empty" style="grid-column:1/-1"><div class="eic">${icon("search")}</div><b>Tidak ada bahan cocok</b><p>Coba ubah pencarian atau filter.</p></div>`;
-  return list.map((s,i)=>{const d=m[s];const st=statusOf(d.qty);const hist=skuHistory(s).slice(-10);
+  return list.map((s,i)=>{const d=m[s];const st=statusOf(d.qty,s);const hist=skuHistory(s).slice(-10);
     return `<div class="stock-item s-${st} rise" style="--d:${i*35}ms" data-action="drawer" data-sku="${esc(s)}">
       <div class="si-head"><div style="flex:1;min-width:0"><div class="si-name" title="${esc(s)}">${esc(s)}</div><div class="si-cat">${d.cat}</div></div>
         <button class="si-pdf" data-action="pdf" data-sku="${esc(s)}" title="Export PDF">${icon("file")}</button></div>
-      ${sparkline(hist,stColor(d.qty))}
+      ${sparkline(hist,stColor(d.qty,s))}
       <div class="si-body"><span class="si-qty num">${fmt(d.qty)}</span><span class="si-uom">${esc(d.uom)}</span></div>
     </div>`;}).join("");
 }
@@ -1020,7 +1036,7 @@ function rowSet(id,f,v){const el=document.querySelector(`#${id} [data-f="${f}"]`
 function rowSku(sel){const id=sel.dataset.row;const sku=sel.value;if(!sku)return;if(!rowVal(id,"uom"))rowSet(id,"uom",curUom(sku));rowCalc(id);}
 function rowStatus(sel){const id=sel.dataset.row;const row=$("#"+id);row.classList.remove("t-masuk","t-keluar","t-expired");if(sel.value==="Barang Masuk")row.classList.add("t-masuk");else if(sel.value==="Barang Keluar")row.classList.add("t-keluar");else if(sel.value==="Expired Barang")row.classList.add("t-expired");rowCalc(id);}
 function rowQty(inp){rowCalc(inp.dataset.row);}
-function rowCalc(){const run={};$$("#formRows .form-row:not(.gone)").forEach(r=>{const id=r.id,sku=rowVal(id,"sku");if(!sku)return;const awal=sku in run?run[sku]:curStock(sku),q=+rowVal(id,"qty")||0,st=rowVal(id,"status");let s=awal;if(st==="Barang Masuk")s+=q;else if(st==="Barang Keluar"||st==="Expired Barang")s=Math.max(0,awal-q);run[sku]=s;rowSet(id,"awal",awal);rowSet(id,"sisa",s);});}
+function rowCalc(){const run={};$$("#formRows .form-row:not(.gone)").forEach(r=>{const id=r.id,sku=rowVal(id,"sku");if(!sku)return;const awal=sku in run?run[sku]:curStock(sku),q=+rowVal(id,"qty")||0,st=rowVal(id,"status");let s=awal;if(st==="Barang Masuk")s+=q;else if(st==="Barang Keluar"||st==="Expired Barang")s=Math.max(0,awal-q);run[sku]=s;const out=st==="Barang Keluar"||st==="Expired Barang",over=out&&q>awal;r.classList.toggle("over",over);let w=r.querySelector(".over-msg");if(!w){w=document.createElement("div");w.className="over-msg";r.appendChild(w);}w.textContent=over?"Jumlah melebihi stok. Tersedia "+fmt(awal)+" "+curUom(sku)+".":"";rowSet(id,"awal",awal);rowSet(id,"sisa",s);});}
 function collectRows(){
   const rows=[];let ok=true,msg="";
   $$("#formRows .form-row").forEach(r=>{const id=r.id;const sku=rowVal(id,"sku");if(!sku)return;
@@ -1033,6 +1049,10 @@ async function submitTx(){
   const {rows,ok,msg}=collectRows();
   if(!rows.length){toast("Isi minimal satu baris transaksi.","warn");return;}
   if(!ok){toast(msg,"err");return;}
+  const left={};for(const r of rows){const k=normSku(r.namaBarang),q=+r.qty,have=k in left?left[k]:curStock(k);
+    if(!(q>0)){toast("Qty "+k+" harus lebih dari 0.","err");return;}
+    if(r.status!=="Barang Masuk"&&q>have){rowCalc();toast("Ditolak: "+k+" keluar "+fmt(q)+", stok hanya "+fmt(have)+".","err");return;}
+    left[k]=r.status==="Barang Masuk"?have+q:have-q;}
   loader(true,"Mengirim "+rows.length+" transaksi…");
   const snap=await apiInsert(rows);
   loader(false);
@@ -1105,8 +1125,8 @@ function renderLaporan(){
     <div class="panel rise"><div class="panel-h"><h2>Laporan Penyimpanan Bahan Baku</h2><span class="sub">Pilih bahan untuk cetak PDF 1 halaman A4</span></div>
     <div class="panel-b">
       <div class="note amber" style="margin-bottom:18px">${icon("file")} <b>Format resmi Jago Coffee.</b> Setiap laporan memuat Stock Awal, Tanggal Masuk/Keluar, Jumlah, Sisa berjalan, Exp Date & PIC — siap print atau kirim ke management.</div>
-      <div class="rep-grid">${SKUS.map((s,i)=>{const d=m[s];const st=statusOf(d.qty);
-        return `<div class="rep-card rise" style="--d:${i*30}ms"><div class="rep-ic" style="background:${st==='out'?'var(--jago-50)':st==='low'?'var(--amber-50)':'var(--emerald-50)'};color:${stColor(d.qty)}">${icon("file")}</div>
+      <div class="rep-grid">${SKUS.map((s,i)=>{const d=m[s];const st=statusOf(d.qty,s);
+        return `<div class="rep-card rise" style="--d:${i*30}ms"><div class="rep-ic" style="background:${st==='out'?'var(--jago-50)':st==='low'?'var(--amber-50)':'var(--emerald-50)'};color:${stColor(d.qty,s)}">${icon("file")}</div>
           <div class="rep-info"><b title="${esc(s)}">${esc(s)}</b><span>${fmt(d.qty)} ${esc(d.uom)} · ${d.cat}</span></div>
           <button class="btn btn-primary btn-sm" data-action="pdf" data-sku="${esc(s)}">PDF</button></div>`;}).join("")}</div>
     </div></div>`;
@@ -1119,7 +1139,7 @@ function renderSku(){
     <div class="panel-b">
       <div class="sku-add"><input type="text" id="newSku" placeholder="Nama bahan baku baru (mis. KOPI DECAF)"><button class="btn btn-primary" data-action="addSku">${icon("plus")} Tambah SKU</button></div>
       <div class="sku-list">${SKUS.map((s,i)=>{const isDef=DEFAULT_SKUS.includes(s);const d=m[s];
-        return `<div class="sku-row rise" style="--d:${i*25}ms"><span class="nm" title="${esc(s)}">${esc(s)}</span><span class="uom">${esc(d.uom)}</span>${isDef?'<span class="tag">Default</span>':`<button class="row-act" data-action="delSku" data-sku="${esc(s)}" title="Hapus">${icon("trash")}</button>`}</div>`;}).join("")}</div>
+        return `<div class="sku-row rise" style="--d:${i*25}ms"><span class="nm" title="${esc(s)}">${esc(s)}</span><label class="min">Min <input type="number" min="0" step="any" value="${minOf(s)}" data-sku="${esc(s)}" data-onchange="setMin"></label><span class="uom">${esc(d.uom)}</span>${isDef?'<span class="tag">Default</span>':`<button class="row-act" data-action="delSku" data-sku="${esc(s)}" title="Hapus">${icon("trash")}</button>`}</div>`;}).join("")}</div>
     </div></div>`;
 }
 async function addSku(){
@@ -1189,15 +1209,15 @@ async function adSubmit(){
 }
 
 function openDrawer(sku){
-  UI.drawer=sku;const m=stockMap()[sku];const hist=skuHistory(sku);const st=statusOf(m.qty);
+  UI.drawer=sku;const m=stockMap()[sku];const hist=skuHistory(sku);const st=statusOf(m.qty,sku);
   const stBg=st==="out"?"var(--jago-500)":st==="low"?"var(--amber)":"var(--emerald)";
   $("#dwHead").innerHTML=`<button class="dw-x" data-action="closeAll">${icon("x")}</button>
     <div class="cat">${esc(m.cat)}</div><h3>${esc(sku)}</h3>
     <div class="big num">${fmt(m.qty)}<small>${esc(m.uom)}</small></div>
-    <span class="st" style="background:${stBg};color:#fff">${stLabel(m.qty)}</span>`;
+    <span class="st" style="background:${stBg};color:#fff">${stLabel(m.qty,sku)}</span>`;
   const recent=hist.slice(-8).reverse();
   $("#dwBody").innerHTML=`
-    <div class="dw-spark"><div class="lbl">Tren Stok</div>${sparkline(hist.slice(-14),stColor(m.qty)).replace('class="spark"','class="spark" style="height:46px;display:block"')}</div>
+    <div class="dw-spark"><div class="lbl">Tren Stok</div>${sparkline(hist.slice(-14),stColor(m.qty,sku)).replace('class="spark"','class="spark" style="height:46px;display:block"')}</div>
     <div class="dw-acts">
       <button class="btn btn-primary btn-sm" data-action="drawerInput" data-sku="${esc(sku)}">${icon("plus")} Input</button>
       <button class="btn btn-soft btn-sm" data-action="pdf" data-sku="${esc(sku)}">${icon("file")} PDF</button>
@@ -1246,15 +1266,13 @@ function buildPaper(){
     <div class="p-foot">© 2027 Jago Coffee. All Rights Reserved. · Dicetak: ${fdatetime(Date.now())}</div>`;
 }
 function scalePaper(){const stage=$(".pdf-stage");if(!stage)return;const avail=stage.clientWidth-44;const s=Math.min(1,avail/1122);$("#paperScale").style.transform="scale("+s+")";$("#paperScale").style.height=(793*s)+"px";}
-async function pdfDownload(){
-  const sku=UI.pdf.sku;loader(true,"Membuat PDF…");
-  const clone=document.createElement("div");clone.style.cssText="position:fixed;left:-99999px;top:0";clone.innerHTML=$("#paper").outerHTML;document.body.appendChild(clone);
-  const node=clone.firstChild;node.style.boxShadow="none";node.style.margin="0";
-  try{
-    await html2pdf().set({margin:0,filename:"Laporan_"+sku.replace(/\s/g,"_")+"_"+UI.pdf.month+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:"px",format:[1122,793],orientation:"landscape",hotfixes:["px_scaling"]}}).from(node).save();
-    toast("PDF berhasil diunduh ✓","ok");
-  }catch(e){toast("Gagal membuat PDF.","err");}
-  clone.remove();loader(false);
+function pdfDownload(){
+  let area=$("#printArea");if(!area){area=document.createElement("div");area.id="printArea";document.body.appendChild(area);}
+  area.innerHTML='<div class="paper">'+$("#paper").innerHTML+'</div>';
+  const title=document.title;document.title="Laporan_"+UI.pdf.sku.replace(/\s/g,"_")+"_"+UI.pdf.month;
+  document.body.classList.add("printing");
+  window.addEventListener("afterprint",()=>{document.title=title;document.body.classList.remove("printing");},{once:true});
+  setTimeout(()=>window.print(),100);
 }
 
 function exportCsv(){
@@ -1276,7 +1294,7 @@ async function cfgTest(){
 }
 async function cfgSave(){
   let url=$("#cfgUrl").value.trim();if(url&&!url.endsWith("/exec"))url=url.replace(/\/+$/,"")+"/exec";
-  CFG.url=url;CFG.sheetId=$("#cfgSheet").value.trim();persist();
+  CFG.url=url;CFG.demo=!url;CFG.sheetId=$("#cfgSheet").value.trim();persist();
   if(!url){connected=false;updateConn();closeAll();toast("Mode Demo aktif.","info");renderAll();return;}
   loader(true,"Menghubungkan & memuat data…");const ok=await syncRemote();if(ok)await flushPending();loader(false);updateConn();closeAll();
   if(ok){toast("Terhubung ke Google Sheets ✓","ok");renderAll();}else toast("Gagal terhubung. Data lokal tetap aman (Mode Demo).","warn");
@@ -1291,7 +1309,7 @@ function restoreBackup(){
   if(b&&Array.isArray(b.DB)&&b.DB.length){DB=b.DB.map(t=>({...t,sku:normSku(t.sku)}));SKUS=(b.SKUS&&b.SKUS.length)?Array.from(new Set(b.SKUS.map(normSku))):SKUS;PENDING=Array.isArray(b.PENDING)?b.PENDING.map(t=>({...t,sku:normSku(t.sku)})):[];persist();renderAll();closeAll();toast("Data dipulihkan dari cadangan ✓","ok");}
   else toast("Belum ada cadangan tersimpan.","warn");
 }
-function cfgDemo(){CFG.url="";connected=false;DB=seed();SKUS=DEFAULT_SKUS.slice();PENDING=[];persist();backup();updateConn();closeAll();renderAll();toast("Mode Demo direset dengan data contoh.","info");}
+function cfgDemo(){CFG.url="";CFG.demo=true;connected=false;DB=seed();SKUS=DEFAULT_SKUS.slice();PENDING=[];persist();backup();updateConn();closeAll();renderAll();toast("Mode Demo direset dengan data contoh.","info");}
 function updateConn(){
   const live=connected;
   $("#connPill").className="pill "+(live?"live":"demo");
@@ -1366,7 +1384,8 @@ document.addEventListener("input",e=>{const t=e.target;const h=t.dataset.oninput
     hSearch:x=>{UI.hSearch=x.value;renderHistBody();},
     rowQty:rowQty,opDiff:opDiff,adDiff:adDiff,pdfOpt:pdfOpt}[h]||(()=>{}))(t);});
 document.addEventListener("change",e=>{const t=e.target;const h=t.dataset.onchange;if(!h)return;
-  ({sSort:x=>{UI.sSort=x.value;renderDashboard();},
+  ({setMin:x=>{const v=Number(x.value);if(x.value===""||!(v>=0)){x.value=minOf(x.dataset.sku);return;}MINS[normSku(x.dataset.sku)]=v;save("jago_min_v3",MINS);toast("Batas minimum "+x.dataset.sku+": "+v,"ok");},
+    sSort:x=>{UI.sSort=x.value;renderDashboard();},
     hFilter:x=>{UI.hFilter=x.value;renderHistBody();},
     hSort:x=>{UI.hSort=x.value;renderHistBody();},
     rowSku:rowSku,rowStatus:rowStatus,pdfSku:pdfSkuSel,pdfOpt:pdfOpt,
